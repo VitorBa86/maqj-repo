@@ -1,0 +1,166 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  /* MaqJá Brand Colors */
+  --color-maqja-green-50: #f0fdf4;
+  --color-maqja-green-100: #dcfce7;
+  --color-maqja-green-200: #bbf7d0;
+  --color-maqja-green-300: #86efac;
+  --color-maqja-green-400: #4ade80;
+  --color-maqja-green-500: #22c55e;
+  --color-maqja-green-600: #2d8c3c;
+  --color-maqja-green-700: #266e2e;
+  --color-maqja-green-800: #1a5c24;
+  --color-maqja-green-900: #14532d;
+  --color-maqja-green-primary: #2d8c3c;
+  --color-maqja-green-dark: #1a5c24;
+  --color-maqja-green-light: #e8f5e9;
+  --color-maqja-orange-50: #fff7ed;
+  --color-maqja-orange-100: #ffedd5;
+  --color-maqja-orange-200: #fed7aa;
+  --color-maqja-orange-300: #fdba74;
+  --color-maqja-orange-400: #fb923c;
+  --color-maqja-orange-500: #f97316;
+  --color-maqja-orange-600: #ea580c;
+  --color-maqja-orange-primary: #e87c1e;
+  --color-maqja-bg-splash: #eef6e6;
+  --color-maqja-bg-light: #f8faf5;
+
+  /* Fonts */
+  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-display: 'Poppins', 'Inter', sans-serif;
+}
+
+
+/* Base Reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Splash Screen Animations */
+@keyframes pulse-gentle {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.03);
+  }
+}
+
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes spin-slow-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dot-pulse {
+  0%, 80%, 100% {
+    opacity: 0.3;
+    transform: scale(0.8);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-pulse-gentle {
+  animation: pulse-gentle 2s ease-in-out infinite;
+}
+
+.animate-spin-slow {
+  animation: spin-slow 12s linear infinite;
+}
+
+.animate-spin-slow-reverse {
+  animation: spin-slow-reverse 15s linear infinite;
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 0.8s ease-out forwards;
+}
+
+.animate-dot-pulse-1 {
+  animation: dot-pulse 1.4s ease-in-out infinite;
+  animation-delay: 0s;
+}
+
+.animate-dot-pulse-2 {
+  animation: dot-pulse 1.4s ease-in-out infinite;
+  animation-delay: 0.2s;
+}
+
+.animate-dot-pulse-3 {
+  animation: dot-pulse 1.4s ease-in-out infinite;
+  animation-delay: 0.4s;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a0a0a0;
+}
+
+/* Utilities */
+@layer utilities {
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
