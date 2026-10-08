@@ -1,31 +1,47 @@
 import { useState, useEffect } from 'react';
 import SplashScreen from './pages/SplashScreen';
 import LoginPage from './pages/LoginPage';
-import MainAppLayout from './components/MainAppLayout';
+import Layout from './components/Layout';
+import { useAuthStore } from './store/authStore';
+
+// Force unauthenticated state on app start as requested
+useAuthStore.getState().logout();
 
 export type AppState = 'splash' | 'login' | 'authenticated';
 
 function App() {
   const [appState, setAppState] = useState<AppState>('splash');
+  const isAuthenticated = useAuthStore(s => s.user !== null);
 
   useEffect(() => {
     if (appState === 'splash') {
       const timer = setTimeout(() => {
-        setAppState('login');
+        if (isAuthenticated) {
+          setAppState('authenticated');
+        } else {
+          setAppState('login');
+        }
       }, 2000);
       return () => clearTimeout(timer);
     }
-  }, [appState]);
+  }, [appState, isAuthenticated]);
 
   if (appState === 'splash') {
     return <SplashScreen />;
   }
 
-  if (appState === 'login') {
-    return <LoginPage onLogin={() => setAppState('authenticated')} />;
+  if (appState === 'login' && !isAuthenticated) {
+    return (
+      <LoginPage 
+        onLogin={() => {
+          setAppState('authenticated');
+          window.location.hash = '#/map';
+        }} 
+      />
+    );
   }
 
-  return <MainAppLayout />;
+  return <Layout />;
 }
 
 export default App;

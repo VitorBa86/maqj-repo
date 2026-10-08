@@ -1,85 +1,105 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-interface User {
+export interface User {
   id: string;
   name: string;
   email: string;
   phone: string;
-  avatar?: string;
+  farm: string;
+  city: string;
+  memberSince: string;
+}
+
+interface Account extends User {
+  /** Demo only — there is no backend. Never store plaintext passwords in production. */
+  password: string;
 }
 
 interface AuthState {
   user: User | null;
-  token: string | null;
-  isAuthenticated: boolean;
-  isLoading: boolean;
-  login: (email: string, password: string) => Promise<boolean>;
+  accounts: Account[];
+  login: (email: string, password: string) => Promise<{ ok: true } | { ok: false; error: string }>;
+  register: (data: { name: string; email: string; password: string; phone: string }) => Promise<{ ok: true } | { ok: false; error: string }>;
+  updateProfile: (data: Partial<Omit<User, 'id' | 'email' | 'memberSince'>>) => void;
   logout: () => void;
-  setLoading: (loading: boolean) => void;
 }
 
-// Mock JWT token
-const MOCK_JWT = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJ1c3ItMDAxIiwibmFtZSI6IkpvYW8gU2lsdmEiLCJlbWFpbCI6ImpvYW9AZmF6ZW5kYS5jb20uYnIiLCJpYXQiOjE3MzAwMDAwMDAsImV4cCI6MTczMDA4NjQwMH0.mock_signature';
+const sanitize = (v: string) => v.replace(/[<>]/g, '').replace(/javascript:/gi, '').trim();
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-const MOCK_USER: User = {
+export const DEMO_CREDENTIALS = { email: 'admin@gmail.com', password: 'admin123' };
+
+const demoAccount: Account = {
   id: 'usr-001',
-  name: 'João Silva',
-  email: 'joao@fazenda.com.br',
-  phone: '(81) 99999-1234',
-  avatar: undefined,
+  name: 'Filipe Andrade',
+  email: DEMO_CREDENTIALS.email,
+  password: DEMO_CREDENTIALS.password,
+  phone: '(87) 99999-1234',
+  farm: 'Fazenda Boa Esperança',
+  city: 'Petrolina, PE',
+  memberSince: '2024-03-01',
 };
+
+const strip = ({ password: _pw, ...u }: Account): User => u;
 
 export const useAuthStore = create<AuthState>()(
   persist(
-    (set) => ({
-      user: null,
-      token: null,
-      isAuthenticated: false,
-      isLoading: true,
+    (set, get) => ({
+      user: null, // Always starts null on fresh page, handled by clear effect if needed. But to force it, we can just clear it on load.
+      accounts: [demoAccount],
 
-      login: async (email: string, _password: string) => {
-        // Simulate API call delay
-        await new Promise((resolve) => setTimeout(resolve, 800));
-
-        // Sanitize input (XSS prevention mock)
-        const sanitizedEmail = email
-          .replace(/[<>]/g, '')
-          .replace(/javascript:/gi, '')
-          .replace(/on\w+=/gi, '')
-          .trim();
-
-        // Mock auth validation: Admin only
-        if (sanitizedEmail === 'admin@gmail.com' && _password === 'admin123') {
-          set({
-            user: { ...MOCK_USER, email: sanitizedEmail },
-            token: MOCK_JWT,
-            isAuthenticated: true,
-            isLoading: false,
-          });
-          return true;
+      login: async (email, password) => {
+        await wait(700);
+        const e = sanitize(email).toLowerCase();
+        const acc = get().accounts.find((a) => a.email.toLowerCase() === e);
+        if (!acc || acc.password !== password) {
+          return { ok: false, error: 'E-mail ou senha incorretos.' };
         }
-        return false;
+        set({ user: strip(acc) });
+        return { ok: true };
       },
 
-      logout: () => {
-        set({
-          user: null,
-          token: null,
-          isAuthenticated: false,
-          isLoading: false,
-        });
+      register: async ({ name, email, password, phone }) => {
+        await wait(800);
+        const e = sanitize(email).toLowerCase();
+        if (get().accounts.some((a) => a.email.toLowerCase() === e)) {
+          return { ok: false, error: 'Já existe uma conta com este e-mail.' };
+        }
+        const acc: Account = {
+          id: `usr-${Date.now().toString(36)}`,
+          name: sanitize(name),
+          email: e,
+          password,
+          phone: sanitize(phone),
+          farm: '',
+          city: 'Petrolina, PE',
+          memberSince: new Date().toISOString().slice(0, 10),
+        };
+        set((s) => ({ accounts: [...s.accounts, acc], user: strip(acc) }));
+        return { ok: true };
       },
 
-      setLoading: (loading: boolean) => set({ isLoading: loading }),
+      updateProfile: (data) => {
+        const user = get().user;
+        if (!user) return;
+        const clean = Object.fromEntries(
+          Object.entries(data).map(([k, v]) => [k, typeof v === 'string' ? sanitize(v) : v]),
+        ) as Partial<User>;
+        const updated = { ...user, ...clean };
+        set((s) => ({
+          user: updated,
+          accounts: s.accounts.map((a) => (a.id === user.id ? { ...a, ...clean } : a)),
+        }));
+      },
+
+      logout: () => set({ user: null }),
     }),
     {
-      name: 'maqja-auth-storage',
-      partialize: (state) => ({
-        user: state.user,
-        token: state.token,
-        isAuthenticated: state.isAuthenticated,
-      }),
-    }
-  )
+      name: 'maqja-auth',
+      version: 2,
+      partialize: (s) => ({ user: s.user, accounts: s.accounts }),
+      migrate: () => ({ user: null, accounts: [demoAccount] }),
+    },
+  ),
 );

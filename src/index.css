@@ -1,166 +1,193 @@
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
 
+/*
+ * IMPORTANT: never add unlayered resets like `* { margin:0; padding:0 }` here.
+ * Tailwind v4 puts utilities inside `@layer utilities`, and any unlayered rule
+ * beats layered ones — that was silently wiping every p-*, m-* and gap utility.
+ * Tailwind's preflight already performs the reset.
+ */
+
 @theme {
-  /* MaqJá Brand Colors */
-  --color-maqja-green-50: #f0fdf4;
-  --color-maqja-green-100: #dcfce7;
-  --color-maqja-green-200: #bbf7d0;
-  --color-maqja-green-300: #86efac;
-  --color-maqja-green-400: #4ade80;
-  --color-maqja-green-500: #22c55e;
-  --color-maqja-green-600: #2d8c3c;
-  --color-maqja-green-700: #266e2e;
-  --color-maqja-green-800: #1a5c24;
-  --color-maqja-green-900: #14532d;
-  --color-maqja-green-primary: #2d8c3c;
-  --color-maqja-green-dark: #1a5c24;
-  --color-maqja-green-light: #e8f5e9;
-  --color-maqja-orange-50: #fff7ed;
-  --color-maqja-orange-100: #ffedd5;
-  --color-maqja-orange-200: #fed7aa;
-  --color-maqja-orange-300: #fdba74;
-  --color-maqja-orange-400: #fb923c;
-  --color-maqja-orange-500: #f97316;
-  --color-maqja-orange-600: #ea580c;
-  --color-maqja-orange-primary: #e87c1e;
-  --color-maqja-bg-splash: #eef6e6;
-  --color-maqja-bg-light: #f8faf5;
+  --color-brand-50: #effaf2;
+  --color-brand-100: #d8f3df;
+  --color-brand-200: #b3e6c3;
+  --color-brand-300: #80d29c;
+  --color-brand-400: #4bb872;
+  --color-brand-500: #279c54;
+  --color-brand-600: #1a8043;
+  --color-brand-700: #156638;
+  --color-brand-800: #14512f;
+  --color-brand-900: #114328;
+  --color-brand-950: #062514;
 
-  /* Fonts */
-  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
-  --font-display: 'Poppins', 'Inter', sans-serif;
-}
+  --color-accent-50: #fff6ed;
+  --color-accent-100: #ffead4;
+  --color-accent-200: #ffd1a8;
+  --color-accent-300: #feb171;
+  --color-accent-400: #fc8a39;
+  --color-accent-500: #f26c12;
+  --color-accent-600: #e35409;
+  --color-accent-700: #bc3f0a;
 
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
 
-/* Base Reset */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+  --shadow-soft: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 16px -4px rgb(15 23 42 / 0.08);
+  --shadow-lift: 0 2px 4px rgb(15 23 42 / 0.04), 0 16px 40px -12px rgb(15 23 42 / 0.22);
+  --shadow-glow: 0 10px 30px -10px rgb(26 128 67 / 0.55);
 
-html, body, #root {
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-}
+  --animate-spin-slow: spin 14s linear infinite;
+  --animate-spin-slow-reverse: spin-reverse 18s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-shimmer: shimmer 1.6s linear infinite;
 
-body {
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-/* Splash Screen Animations */
-@keyframes pulse-gentle {
-  0%, 100% {
-    opacity: 1;
-    transform: scale(1);
+  @keyframes spin-reverse {
+    to { transform: rotate(-360deg); }
   }
-  50% {
-    opacity: 0.85;
-    transform: scale(1.03);
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  @keyframes shimmer {
+    from { background-position: -400px 0; }
+    to { background-position: 400px 0; }
   }
 }
 
-@keyframes spin-slow {
-  from {
-    transform: rotate(0deg);
+/* ───────────────────────────── Base ───────────────────────────── */
+@layer base {
+  html, body, #root {
+    height: 100%;
   }
-  to {
-    transform: rotate(360deg);
+  body {
+    @apply bg-slate-50 font-sans text-slate-800 antialiased;
+    overflow: hidden;
   }
-}
-
-@keyframes spin-slow-reverse {
-  from {
-    transform: rotate(360deg);
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight text-slate-900;
   }
-  to {
-    transform: rotate(0deg);
+  button {
+    cursor: pointer;
   }
-}
-
-@keyframes fade-in-up {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
+  button:disabled {
+    cursor: not-allowed;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  ::selection {
+    @apply bg-brand-200 text-brand-950;
   }
-}
-
-@keyframes dot-pulse {
-  0%, 80%, 100% {
-    opacity: 0.3;
-    transform: scale(0.8);
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-500;
   }
-  40% {
-    opacity: 1;
-    transform: scale(1);
+  input[type='date']::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.6;
   }
 }
 
-.animate-pulse-gentle {
-  animation: pulse-gentle 2s ease-in-out infinite;
+/* ────────────────────────── Components ────────────────────────── */
+@layer components {
+  .btn {
+    @apply inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-200 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+  }
+  .btn-lg {
+    @apply h-13 rounded-2xl px-6 text-base;
+  }
+  .btn-primary {
+    @apply bg-gradient-to-b from-brand-500 to-brand-600 text-white shadow-[var(--shadow-glow)] hover:from-brand-600 hover:to-brand-700;
+  }
+  .btn-accent {
+    @apply bg-gradient-to-b from-accent-400 to-accent-500 text-white shadow-[0_10px_30px_-10px_rgb(242_108_18/0.6)] hover:from-accent-500 hover:to-accent-600;
+  }
+  .btn-secondary {
+    @apply border border-slate-200 bg-white text-slate-700 shadow-sm hover:border-slate-300 hover:bg-slate-50;
+  }
+  .btn-soft {
+    @apply bg-brand-50 text-brand-700 hover:bg-brand-100;
+  }
+  .btn-ghost {
+    @apply text-slate-600 hover:bg-slate-100 hover:text-slate-900;
+  }
+  .btn-danger {
+    @apply border border-red-200 bg-white text-red-600 hover:bg-red-50;
+  }
+  .icon-btn {
+    @apply inline-flex size-10 shrink-0 items-center justify-center rounded-full text-slate-600 transition-all duration-200 hover:bg-slate-100 hover:text-slate-900 active:scale-95;
+  }
+
+  .card {
+    @apply rounded-2xl border border-slate-200/80 bg-white shadow-[var(--shadow-soft)];
+  }
+  .glass {
+    @apply border border-white/60 bg-white/85 shadow-[var(--shadow-lift)] backdrop-blur-xl;
+  }
+
+  .chip {
+    @apply inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 transition-all duration-200 hover:border-slate-300 hover:text-slate-900 active:scale-95;
+  }
+  .chip-active {
+    @apply border-transparent bg-slate-900 text-white shadow-md hover:border-transparent hover:text-white;
+  }
+
+  .input {
+    @apply h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-900 transition-all duration-200 outline-none placeholder:text-slate-400 hover:border-slate-300 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15;
+  }
+  .label {
+    @apply mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-500;
+  }
+  .badge {
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold;
+  }
+
+  .section-title {
+    @apply flex items-center gap-2.5 text-lg font-bold text-slate-900;
+  }
+
+  .skeleton {
+    background: linear-gradient(90deg, #eef2f6 0px, #f8fafc 120px, #eef2f6 240px);
+    background-size: 800px 100%;
+    @apply animate-shimmer;
+  }
 }
 
-.animate-spin-slow {
-  animation: spin-slow 12s linear infinite;
-}
-
-.animate-spin-slow-reverse {
-  animation: spin-slow-reverse 15s linear infinite;
-}
-
-.animate-fade-in-up {
-  animation: fade-in-up 0.8s ease-out forwards;
-}
-
-.animate-dot-pulse-1 {
-  animation: dot-pulse 1.4s ease-in-out infinite;
-  animation-delay: 0s;
-}
-
-.animate-dot-pulse-2 {
-  animation: dot-pulse 1.4s ease-in-out infinite;
-  animation-delay: 0.2s;
-}
-
-.animate-dot-pulse-3 {
-  animation: dot-pulse 1.4s ease-in-out infinite;
-  animation-delay: 0.4s;
-}
-
-/* Scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #c1c1c1;
-  border-radius: 3px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #a0a0a0;
-}
-
-/* Utilities */
 @layer utilities {
-  .scrollbar-hide::-webkit-scrollbar {
-    display: none;
-  }
-  .scrollbar-hide {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+  .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+  .scroll-thin { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+  .pb-safe { padding-bottom: max(env(safe-area-inset-bottom), 0px); }
+  .text-balance { text-wrap: balance; }
 }
 
+/* ──────────────────────── Leaflet overrides ─────────────────────── */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: #dfe7df;
+}
+/* Our custom pins: kill Leaflet's default white box for divIcons */
+.leaflet-marker-icon.maqja-pin {
+  background: transparent !important;
+  border: 0 !important;
+  overflow: visible;
+}
+.maqja-pin-inner {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateX(-50%);
+  transform-origin: bottom center;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  filter: drop-shadow(0 6px 10px rgb(15 23 42 / 0.28));
+}
+.maqja-pin:hover .maqja-pin-inner,
+.maqja-pin-inner.is-active {
+  transform: translateX(-50%) scale(1.12);
+}
+.leaflet-control-attribution {
+  font-size: 10px !important;
+  background: rgb(255 255 255 / 0.7) !important;
+  border-radius: 8px 0 0 0;
+}
+.leaflet-control-attribution a { color: #475569 !important; }

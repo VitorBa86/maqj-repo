@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { Eye, EyeOff, Mail, Lock, Phone } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
 
-// ── Zod Schema ──────────────────────────────────────────────
+// -- Zod Schema -----------------------------------------------------------
 const loginSchema = z.object({
   email: z
     .string()
@@ -29,7 +29,7 @@ const loginSchema = z.object({
 
 type LoginFormData = z.infer<typeof loginSchema>;
 
-// ── Inline SVG Components ───────────────────────────────────
+// ÔöÇÔöÇ Inline SVG Components ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
 
 const LogoGear = () => (
   <svg width="36" height="36" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -83,7 +83,7 @@ const TractorIconLarge = () => (
   </svg>
 );
 
-// ── Login Page Component ────────────────────────────────────
+// -- Login Page Component -------------------------------------------------
 
 export default function LoginPage({ onLogin }: { onLogin: () => void }) {
 
@@ -138,7 +138,7 @@ export default function LoginPage({ onLogin }: { onLogin: () => void }) {
       transition={{ duration: 0.4 }}
       className="min-h-screen w-full flex bg-white lg:bg-gray-50"
     >
-      {/* ── Desktop Split: Left Banner ──────────────── */}
+      {/* -- Desktop Split: Left Banner -------------------- */}
       <div className="hidden lg:flex lg:flex-1 relative bg-[#1a5c24] overflow-hidden items-center justify-center">
         <div className="absolute inset-0 bg-gradient-to-br from-[#2d8c3c] to-[#14532d]" />
         <img 
@@ -173,7 +173,7 @@ export default function LoginPage({ onLogin }: { onLogin: () => void }) {
         </div>
       </div>
 
-      {/* ── Right Split: Login Form ─────────────────── */}
+      {/* -- Right Split: Login Form ----------------------- */}
       <div className="flex-1 flex items-center justify-center w-full">
         <div className="w-full max-w-md mx-auto px-6 py-8 sm:px-8 sm:py-10">
           
@@ -356,14 +356,14 @@ export default function LoginPage({ onLogin }: { onLogin: () => void }) {
             </button>
           </form>
 
-          {/* ── Divider ───────────────────────── */}
+          {/* -- Divider ----------------------------------- */}
           <div className="flex items-center gap-3 my-6">
             <div className="flex-1 h-px bg-gray-200" />
             <span className="text-xs text-gray-400 font-medium">ou continue com</span>
             <div className="flex-1 h-px bg-gray-200" />
           </div>
 
-          {/* ── Social Login Buttons ──────────── */}
+          {/* -- Social Login Buttons ---------------------- */}
           <div className="flex gap-3">
             <button
               type="button"
@@ -381,7 +381,7 @@ export default function LoginPage({ onLogin }: { onLogin: () => void }) {
             </button>
           </div>
 
-          {/* ── Register Link ─────────────────── */}
+          {/* -- Register Link ----------------------------- */}
           <p className="text-center text-sm text-gray-500 mt-8">
             Ainda não tem conta?{' '}
             <button
