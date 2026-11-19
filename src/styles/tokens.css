@@ -1,0 +1,240 @@
+/*
+ * ════════════════════════════════════════════════════════════════════════
+ *  MaqJá Design System 1.0 — tokens
+ *  Fonte da verdade: design-system/ (HTML) e Figma MAQJÁ › página "Design System"
+ *  Variáveis Figma equivalentes: "MaqJá · Primitivos", "MaqJá · Semânticos",
+ *  "MaqJá · Layout" (modos Mobile / Desktop).
+ *
+ *  Como funciona com o Tailwind v4:
+ *  - As escalas `brand`, `accent`, `slate` e `gray` foram REMAPEADAS para a
+ *    paleta do DS. Assim todo `bg-brand-500`, `text-slate-600` etc. que já
+ *    existia no app passa a usar as cores oficiais sem reescrever as telas.
+ *  - Novas escalas: `green`, `orange`, `lime`, `n` (neutros), `danger`, `info`.
+ *  - Aliases semânticos (`--ds-*`) para CSS puro, mapas e estilos inline.
+ * ════════════════════════════════════════════════════════════════════════
+ */
+
+@theme {
+  /* ── Primária · Verde Agrícola ─────────────────────────────────────── */
+  --color-green-50: #eef6ec;
+  --color-green-100: #d7ebd3;
+  --color-green-200: #b3d9ac;
+  --color-green-300: #84c07a;
+  --color-green-400: #57a44c;
+  --color-green-500: #2e7d32;
+  --color-green-600: #276b2b;
+  --color-green-700: #1f5a24;
+  --color-green-800: #1b4d22;
+  --color-green-900: #12351a;
+  --color-green-950: #0b2410;
+
+  /* `brand` = alias da primária (mantém compatibilidade com o código atual) */
+  --color-brand-50: var(--color-green-50);
+  --color-brand-100: var(--color-green-100);
+  --color-brand-200: var(--color-green-200);
+  --color-brand-300: var(--color-green-300);
+  --color-brand-400: var(--color-green-400);
+  --color-brand-500: var(--color-green-500);
+  --color-brand-600: var(--color-green-600);
+  --color-brand-700: var(--color-green-700);
+  --color-brand-800: var(--color-green-800);
+  --color-brand-900: var(--color-green-900);
+  --color-brand-950: var(--color-green-950);
+
+  /* Sucesso usa a primária */
+  --color-emerald-50: var(--color-green-50);
+  --color-emerald-100: var(--color-green-100);
+  --color-emerald-500: var(--color-green-500);
+  --color-emerald-600: var(--color-green-600);
+  --color-emerald-700: var(--color-green-700);
+
+  /* ── Secundária · Verde Broto (logo) ───────────────────────────────── */
+  --color-lime-50: #f4f9e8;
+  --color-lime-100: #e4f0c6;
+  --color-lime-300: #b9d872;
+  --color-lime-500: #93be37;
+  --color-lime-700: #5e7f1c;
+
+  /* ── Destaque · Laranja Colheita ───────────────────────────────────── */
+  --color-orange-50: #fff4e5;
+  --color-orange-100: #ffe3bf;
+  --color-orange-200: #ffcb85;
+  --color-orange-300: #ffb04d;
+  --color-orange-400: #fd9a1f;
+  --color-orange-500: #fb8c00;
+  --color-orange-600: #e67a00;
+  --color-orange-700: #c26400;
+  --color-orange-800: #8f4a00;
+
+  --color-accent-50: var(--color-orange-50);
+  --color-accent-100: var(--color-orange-100);
+  --color-accent-200: var(--color-orange-200);
+  --color-accent-300: var(--color-orange-300);
+  --color-accent-400: var(--color-orange-400);
+  --color-accent-500: var(--color-orange-500);
+  --color-accent-600: var(--color-orange-600);
+  --color-accent-700: var(--color-orange-700);
+  --color-accent-800: var(--color-orange-800);
+
+  /* Âmbar (estrelas, preço) segue o laranja da marca */
+  --color-amber-50: var(--color-orange-50);
+  --color-amber-100: var(--color-orange-100);
+  --color-amber-200: var(--color-orange-200);
+  --color-amber-300: var(--color-orange-300);
+  --color-amber-400: var(--color-orange-500);
+  --color-amber-500: var(--color-orange-500);
+  --color-amber-600: var(--color-orange-600);
+  --color-amber-700: var(--color-orange-700);
+
+  /* ── Neutros terrosos (levemente tingidos de verde) ────────────────── */
+  --color-n-0: #ffffff;
+  --color-n-25: #f8faf6;
+  --color-n-50: #f4f6f3;
+  --color-n-100: #ebefe9;
+  --color-n-200: #dde4db;
+  --color-n-300: #c5cfc4;
+  --color-n-400: #9aa79c;
+  --color-n-500: #738276;
+  --color-n-600: #5b6b5e;
+  --color-n-700: #3d4c40;
+  --color-n-800: #26352a;
+  --color-n-900: #16241a;
+  --color-n-950: #0e1811;
+
+  --color-slate-50: var(--color-n-50);
+  --color-slate-100: var(--color-n-100);
+  --color-slate-200: var(--color-n-200);
+  --color-slate-300: var(--color-n-300);
+  --color-slate-400: var(--color-n-400);
+  --color-slate-500: var(--color-n-500);
+  --color-slate-600: var(--color-n-600);
+  --color-slate-700: var(--color-n-700);
+  --color-slate-800: var(--color-n-800);
+  --color-slate-900: var(--color-n-900);
+  --color-slate-950: var(--color-n-950);
+
+  --color-gray-50: var(--color-n-50);
+  --color-gray-100: var(--color-n-100);
+  --color-gray-200: var(--color-n-200);
+  --color-gray-300: var(--color-n-300);
+  --color-gray-400: var(--color-n-400);
+  --color-gray-500: var(--color-n-500);
+  --color-gray-600: var(--color-n-600);
+  --color-gray-700: var(--color-n-700);
+  --color-gray-800: var(--color-n-800);
+  --color-gray-900: var(--color-n-900);
+  --color-gray-950: var(--color-n-950);
+
+  /* ── Semânticas ────────────────────────────────────────────────────── */
+  --color-danger-50: #fdecec;
+  --color-danger-500: #d32f2f;
+  --color-danger-700: #a82424;
+  --color-info-50: #e8f1fa;
+  --color-info-500: #1e6fb8;
+
+  /* ── Categorias de máquina ─────────────────────────────────────────── */
+  --color-cat-trator: #2e7d32;
+  --color-cat-pulverizador: #0e7c7b;
+  --color-cat-implemento: #8d6e3a;
+  --color-cat-colheitadeira: #a65f1e;
+
+  /* Aliases legados usados pela Splash (antes indefinidos) */
+  --color-maqja-green-primary: var(--color-green-500);
+  --color-maqja-green-600: var(--color-green-600);
+  --color-maqja-green-700: var(--color-green-700);
+  --color-maqja-orange-primary: var(--color-orange-500);
+  --color-maqja-orange-400: var(--color-orange-400);
+
+  /* ── Tipografia ────────────────────────────────────────────────────── */
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Manrope', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Roboto Mono', ui-monospace, monospace;
+
+  /* ── Raios ─────────────────────────────────────────────────────────── */
+  --radius-xs: 6px;    /* badge */
+  --radius-sm: 8px;    /* tooltip */
+  --radius-md: 12px;   /* input, foto */
+  --radius-lg: 14px;   /* tile, lista */
+  --radius-xl: 14px;
+  --radius-2xl: 18px;  /* card */
+  --radius-3xl: 24px;  /* sheet, modal */
+
+  /* ── Elevação (sombra tingida com o tom do texto, nunca preto puro) ── */
+  --shadow-ds-1: 0 1px 2px rgb(22 36 26 / 0.06);
+  --shadow-ds-2: 0 2px 12px rgb(22 36 26 / 0.06);
+  --shadow-ds-3: 0 6px 22px rgb(22 36 26 / 0.1);
+  --shadow-ds-4: 0 -4px 24px rgb(22 36 26 / 0.12);
+  --shadow-ds-5: 0 24px 70px rgb(22 36 26 / 0.22);
+  --shadow-soft: var(--shadow-ds-2);
+  --shadow-lift: var(--shadow-ds-3);
+  --shadow-glow: 0 4px 14px rgb(46 125 50 / 0.28);
+  --shadow-glow-accent: 0 4px 14px rgb(251 140 0 / 0.3);
+
+  /* ── Motion ────────────────────────────────────────────────────────── */
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --animate-spin-slow: spin 14s linear infinite;
+  --animate-spin-slow-reverse: spin-reverse 18s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-pulse-gentle: pulse-gentle 2.4s ease-in-out infinite;
+  --animate-dot-pulse-1: dot-pulse 1.2s ease-in-out infinite;
+  --animate-dot-pulse-2: dot-pulse 1.2s ease-in-out 0.2s infinite;
+  --animate-dot-pulse-3: dot-pulse 1.2s ease-in-out 0.4s infinite;
+
+  @keyframes spin-reverse {
+    to { transform: rotate(-360deg); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  @keyframes shimmer {
+    from { background-position: -400px 0; }
+    to { background-position: 400px 0; }
+  }
+  @keyframes pulse-gentle {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.85; }
+  }
+  @keyframes dot-pulse {
+    0%, 100% { opacity: 0.3; transform: scale(0.85); }
+    50% { opacity: 1; transform: scale(1); }
+  }
+}
+
+/* Aliases semânticos — use em CSS puro, Leaflet e estilos inline */
+:root {
+  --ds-bg-app: var(--color-n-50);
+  --ds-bg-surface: var(--color-n-0);
+  --ds-bg-subtle: var(--color-n-25);
+  --ds-bg-muted: var(--color-n-100);
+  --ds-bg-brand: var(--color-green-500);
+  --ds-bg-brand-subtle: var(--color-green-50);
+  --ds-bg-accent-subtle: var(--color-orange-50);
+  --ds-text-primary: var(--color-n-900);
+  --ds-text-secondary: var(--color-n-600);
+  --ds-text-tertiary: var(--color-n-500);
+  --ds-text-brand: var(--color-green-500);
+  --ds-text-accent: var(--color-orange-700); /* laranja legível (AA) para texto pequeno */
+  --ds-text-price: var(--color-orange-500); /* só ≥ 18px bold */
+  --ds-border: var(--color-n-200);
+  --ds-focus-ring: 0 0 0 3px rgb(46 125 50 / 0.28);
+
+  /* Layout responsivo — Mobile (padrão) */
+  --ds-control-h: 52px;
+  --ds-button-h: 52px;
+  --ds-page-margin: 16px;
+  --ds-gutter: 12px;
+}
+
+/* Desktop (≥ 1024px) */
+@media (min-width: 1024px) {
+  :root {
+    --ds-control-h: 48px;
+    --ds-button-h: 44px;
+    --ds-page-margin: 32px;
+    --ds-gutter: 24px;
+  }
+}

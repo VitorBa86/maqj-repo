@@ -22,3 +22,14 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Configuração e credenciais locais
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Cache do gerador do design system
+__pycache__/
+*.pyc

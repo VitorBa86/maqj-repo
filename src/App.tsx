@@ -30,7 +30,7 @@ function App() {
     return <SplashScreen />;
   }
 
-  if (appState === 'login' && !isAuthenticated) {
+  if (!isAuthenticated) {
     return (
       <LoginPage 
         onLogin={() => {

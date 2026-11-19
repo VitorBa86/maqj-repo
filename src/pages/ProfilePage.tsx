@@ -1,13 +1,17 @@
+import { useState } from 'react';
+import OwnerPanel from '../components/OwnerPanel';
 import { User, LogOut, Settings, Award } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
 
 export default function ProfilePage() {
+  const [ownerMode, setOwnerMode] = useState(false);
+  const [saved, setSaved] = useState(false);
   const user = useAuthStore(s => s.user);
   const logout = useAuthStore(s => s.logout);
 
   return (
     <div className="flex h-full w-full flex-col bg-slate-50 overflow-y-auto">
-      <div className="mx-auto w-full max-w-4xl p-6 lg:p-10">
+      <div className="mx-auto w-full max-w-4xl p-6 pb-28 lg:p-10">
         <div className="mb-8 flex items-center justify-between">
           <h1 className="text-3xl font-extrabold text-slate-900">Meu Perfil</h1>
           <button onClick={logout} className="btn btn-ghost text-red-600 hover:bg-red-50 hover:text-red-700">
@@ -16,7 +20,8 @@ export default function ProfilePage() {
           </button>
         </div>
 
-        <div className="grid gap-6 md:grid-cols-3">
+        <div className="mb-6 flex flex-wrap items-center gap-3"><button className="btn btn-primary" onClick={() => setOwnerMode(!ownerMode)}>{ownerMode ? "Voltar ao perfil de locatário" : "Quero alugar meu equipamento"}</button></div>
+        {ownerMode ? <OwnerPanel /> : <div className="grid gap-6 md:grid-cols-3">
           <div className="col-span-1">
             <div className="glass overflow-hidden rounded-3xl p-6 text-center">
               <div className="mx-auto mb-4 flex size-24 items-center justify-center rounded-full bg-brand-100 text-brand-600">
@@ -59,28 +64,28 @@ export default function ProfilePage() {
 
             <div className="glass rounded-3xl p-6 lg:p-8">
               <h3 className="text-lg font-bold text-slate-900 mb-6">Editar Dados</h3>
-              <form className="space-y-4" onSubmit={e => e.preventDefault()}>
+              <form className="space-y-4" onSubmit={e => { e.preventDefault(); const data = new FormData(e.currentTarget); useAuthStore.getState().updateProfile({ name: String(data.get("name")), phone: String(data.get("phone")), farm: String(data.get("farm")) }); setSaved(true); }}>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className="label">Nome completo</label>
-                    <input type="text" className="input" defaultValue={user?.name || ''} />
+                    <input name="name" required type="text" className="input" defaultValue={user?.name || ''} />
                   </div>
                   <div>
                     <label className="label">Telefone</label>
-                    <input type="text" className="input" defaultValue="(87) 99999-9999" />
+                    <input name="phone" type="tel" className="input" defaultValue={user?.phone} />
                   </div>
                   <div className="md:col-span-2">
                     <label className="label">Endereço da Propriedade</label>
-                    <input type="text" className="input" defaultValue="Fazenda Boa Esperança, Lote 14, Petrolina/PE" />
+                    <input name="farm" type="text" className="input" defaultValue={user?.farm} />
                   </div>
                 </div>
                 <div className="pt-4">
-                  <button type="submit" className="btn btn-primary">Salvar alterações</button>
+                  <button type="submit" className="btn btn-primary">Salvar alterações</button>{saved && <p role="status" className="mt-2 text-green-700">Dados salvos.</p>}
                 </div>
               </form>
             </div>
           </div>
-        </div>
+        </div>}
       </div>
     </div>
   );

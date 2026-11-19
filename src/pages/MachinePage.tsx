@@ -1,461 +1,345 @@
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, MapPin, Star, Wrench, FileText, CheckCircle2, ShieldCheck, X, MessageCircle, SmartphoneNfc, CreditCard } from 'lucide-react';
-import { getMachine, getOwner } from '../data/mockData';
-import { useAppStore, navigate } from '../store/appStore';
-import { useChatStore } from '../store/chatStore';
-import { formatBRL, todayISO } from '../lib/format';
-import { useMachineRating } from '../lib/hooks';
-import { MachineImage, StatusBadge, FavoriteButton } from '../components/ui';
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowLeft, CalendarCheck, CalendarDays, CheckCircle2, ChevronRight, Clock, MessageCircle, Share2, ShieldCheck, Star, Wrench, Zap } from 'lucide-react';
+import { categorySingular, getMachine, getOwner } from '../data/mockData';
+import { goBack, navigate, useAppStore, useEffectiveStatus } from '../store/appStore';
+import { startChat } from '../lib/chat';
+import { useIsDesktop, useMachineRating, useMachineReviews } from '../lib/hooks';
+import { addDaysISO, cn, formatBRL, formatBRLShort, formatDate, formatKm, formatRating, plural, todayISO } from '../lib/format';
+import Calendar from '../components/Calendar';
+import MachineGallery from '../components/MachineGallery';
+import { FavoriteButton, OwnerAvatar, SectionTitle, Sheet, StarInput, Stars, StatusBadge, statusLabel } from '../components/ui';
 
-export default function MachinePage() {
-  const route = useAppStore(s => s.route);
-  const machineId = route.name === 'machine' ? route.id : null;
-  const rentals = useAppStore(s => s.rentals);
-  const createRental = useAppStore(s => s.createRental);
-  const openChat = useChatStore(s => s.openChat);
+/** Figma 6:2312 — página da máquina. */
+export default function MachinePage({ id }: { id: string }) {
+  const machine = getMachine(id);
+  const status = useEffectiveStatus(id);
+  const isDesktop = useIsDesktop();
+  const startCheckout = useAppStore((s) => s.startCheckout);
+  const pushToast = useAppStore((s) => s.pushToast);
+  const addReview = useAppStore((s) => s.addReview);
+  const rentals = useAppStore((s) => s.rentals);
+  const [showCalendar, setShowCalendar] = useState(false);
+  const [showReview, setShowReview] = useState(false);
+  const [reviewStars, setReviewStars] = useState(5);
+  const [reviewText, setReviewText] = useState('');
+  const [calRange, setCalRange] = useState<{ start: string; end: string }>({ start: '', end: '' });
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isReserving, setIsReserving] = useState(false);
-  const [showSuccessToast, setShowSuccessToast] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState<'card' | 'pix'>('pix');
-
-  const machineOriginal = machineId ? getMachine(machineId) : undefined;
+  const safeMachine = machine ?? ({ id: '', rating: 0, reviewCount: 0 } as NonNullable<typeof machine>);
+  const { rating, count } = useMachineRating(safeMachine);
+  const reviews = useMachineReviews(id);
 
   useEffect(() => {
-    if (route.name === 'machine' && !machineOriginal) {
-      navigate({ name: 'explore' });
+    if (!machine) navigate({ name: 'map' });
+  }, [machine]);
+
+  const busyThisMonth = useMemo(() => {
+    if (!machine) return 0;
+    const ym = todayISO().slice(0, 7);
+    const mine = rentals.filter((r) => r.machineId === machine.id && r.status !== 'cancelled' && r.startDate.startsWith(ym)).reduce((a, r) => a + r.days, 0);
+    return machine.busyDates.filter((d) => d.startsWith(ym)).length + mine;
+  }, [machine, rentals]);
+
+  if (!machine) return null;
+  const owner = getOwner(machine.ownerId);
+  const canRent = status === 'available' || status === 'scheduled';
+  const hasRented = rentals.some((r) => r.machineId === machine.id && r.status !== 'cancelled');
+
+  const reserve = (preset?: { startDate: string; endDate: string }) => {
+    startCheckout(machine.id, preset);
+    navigate({ name: 'checkout', id: machine.id, step: preset ? 'recebimento' : 'periodo' });
+  };
+  const pickupNow = () => {
+    const start = todayISO();
+    reserve({ startDate: start, endDate: addDaysISO(start, Math.max(0, machine.minDays - 1)) });
+  };
+  const share = async () => {
+    try {
+      if (navigator.share) await navigator.share({ title: machine.name, text: `${machine.name} por ${formatBRLShort(machine.dailyRate)}/dia no MaqJá`, url: window.location.href });
+      else {
+        await navigator.clipboard.writeText(window.location.href);
+        pushToast({ tone: 'success', title: 'Link copiado', description: 'Cole onde quiser compartilhar.' });
+      }
+    } catch (err) {
+      if (!(err instanceof DOMException && err.name === 'AbortError')) pushToast({ tone: 'error', title: 'Não foi possível compartilhar' });
     }
-  }, [machineOriginal, route]);
-
-  if (!machineOriginal || route.name !== 'machine') return null;
-
-  const t = todayISO();
-  const isCurrentlyRented = rentals.some(
-    r => r.machineId === machineOriginal.id && r.status !== 'cancelled' && r.startDate <= t && r.endDate >= t
-  );
-  
-  const status = machineOriginal.status === 'available' && isCurrentlyRented ? 'rented' : machineOriginal.status;
-  const owner = getOwner(machineOriginal.ownerId);
-  const { rating, count } = useMachineRating(machineOriginal);
-
-  const handleReserveConfirm = () => {
-    setIsReserving(true);
-    setTimeout(() => {
-      setIsReserving(false);
-      setIsModalOpen(false);
-      createRental({
-        machineId: machineOriginal.id,
-        startDate: todayISO(),
-        endDate: todayISO(),
-        days: 1,
-        withOperator: false,
-        subtotal: machineOriginal.dailyRate,
-        operatorFee: 0,
-        deliveryFee: machineOriginal.deliveryFee,
-        serviceFee: 45,
-        total: machineOriginal.dailyRate + machineOriginal.deliveryFee + 45,
-        paymentMethod
-      });
-      setShowSuccessToast(true);
-      
-      setTimeout(() => {
-        navigate({ name: 'explore' });
-      }, 2000);
-    }, 2000);
   };
 
+  const overlayBtn = 'grid size-[38px] place-items-center rounded-full bg-white/95 text-n-900 shadow-[var(--shadow-ds-3)] active:scale-95';
+
+  const specs: Array<[string, string, boolean?]> = [
+    ['Ano', String(machine.year)],
+    ['Modelo', machine.model],
+    ['Potência', machine.power],
+    ['Horas trabalhadas', `${machine.hoursUsed.toLocaleString('pt-BR')} h`],
+    ['Combustível', machine.fuelType],
+    ['Transmissão', machine.transmission],
+    ['Habilitação necessária', machine.licenseCategory, true],
+    ['Implementos disponíveis', machine.includes, true],
+  ];
+
+  const bookingBox = (
+    <div className="card p-5">
+      <div className="flex items-end justify-between">
+        <p className="price-lg">
+          {formatBRLShort(machine.dailyRate)} <span className="font-sans text-sm font-medium tracking-normal text-n-600">/ diária</span>
+        </p>
+        <span className="flex items-center gap-1 text-sm text-n-600">
+          <Star className="size-4 fill-orange-500 text-orange-500" />
+          <b className="text-n-900">{formatRating(rating)}</b> ({count})
+        </span>
+      </div>
+      <ul className="mt-4 space-y-2 text-[13.5px] text-n-700">
+        <li className="flex items-center gap-2"><CheckCircle2 className="size-4 text-green-500" /> Período mínimo: {plural(machine.minDays, 'diária', 'diárias')}</li>
+        <li className="flex items-center gap-2"><CheckCircle2 className="size-4 text-green-500" /> {machine.delivers ? `Entrega na propriedade por ${formatBRL(machine.deliveryFee)}` : 'Somente retirada no local'}</li>
+        <li className="flex items-center gap-2"><CheckCircle2 className="size-4 text-green-500" /> {machine.operatorAvailable ? 'Operador disponível (opcional)' : 'Sem operador'}</li>
+      </ul>
+      <div className="mt-5 flex flex-col gap-2.5">
+        <button type="button" onClick={() => reserve()} disabled={!canRent} className="btn btn-primary w-full">Reservar</button>
+        <button type="button" onClick={pickupNow} disabled={status !== 'available'} className="btn btn-secondary w-full"><Zap className="size-4" /> Pegar agora</button>
+      </div>
+      <p className="mt-3 flex items-start gap-2 text-[12px] text-n-600"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-green-500" /> Você só é cobrado após a confirmação do proprietário. Cancelamento grátis até 24h antes.</p>
+    </div>
+  );
+
   return (
-    <div className="h-full overflow-y-auto pr-2 pb-24 bg-slate-50 flex flex-col items-center overflow-x-hidden">
-      
-      {/* ─── Desktop Container ─── */}
-      <div className="w-full max-w-7xl flex flex-col lg:flex-row relative lg:px-6 lg:py-8 gap-8 mx-auto">
-        
-        {/* ─── Main Content Area ─── */}
-        <div className="flex-1 w-full pb-32 lg:pb-10 bg-white lg:rounded-3xl lg:shadow-sm lg:border lg:border-slate-200 overflow-hidden">
-          
-          {/* Header */}
-          <div className="p-4 lg:p-6 flex items-center justify-between border-b border-slate-100">
-            <div className="flex items-center gap-4">
-              <button
-                onClick={() => navigate({ name: 'explore' })}
-                className="w-10 h-10 flex items-center justify-center bg-slate-100 rounded-full text-slate-700 hover:bg-slate-200 transition-colors"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-              <h1 className="text-xl font-extrabold text-slate-900 truncate">
-                {machineOriginal.name}
-              </h1>
-            </div>
-            <FavoriteButton machineId={machineOriginal.id} className="shadow-none border-slate-200 hover:bg-slate-50" />
-          </div>
-
-          {/* Top Image Banner */}
-          <div className="relative w-full">
-            <MachineImage 
-               src={machineOriginal.image} 
-               alt={machineOriginal.name} 
-               category={machineOriginal.category}
-               className="w-full h-72 lg:h-96"
-            />
-            
-            {/* Bottom Badges */}
-            <div className="absolute bottom-6 left-6 right-6 flex items-center justify-between z-10">
-              <div className="flex gap-2">
-                <span className="px-3 py-1.5 bg-black/40 backdrop-blur-md text-white text-xs font-semibold rounded-full border border-white/20">
-                  {machineOriginal.category}
-                </span>
-                <span className="px-3 py-1.5 bg-black/40 backdrop-blur-md text-white text-xs font-semibold rounded-full border border-white/20">
-                  Ano {machineOriginal.year}
-                </span>
-              </div>
-              <StatusBadge status={status} className="bg-white/95 shadow-sm" />
-            </div>
-          </div>
-
-          {/* Content Details */}
-          <div className="px-6 py-8 lg:px-12 lg:py-10">
-            {/* Header Info */}
-            <div className="mb-8">
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-                <div className="flex items-center gap-1.5 text-slate-600">
-                  <MapPin className="w-5 h-5 text-brand-600" />
-                  <span className="text-sm font-medium">{machineOriginal.location.city}, {machineOriginal.location.state} • a {machineOriginal.location.distanceKm} km de você</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Star className="w-5 h-5 text-amber-400 fill-amber-400" />
-                  <span className="text-sm font-bold text-slate-800">{rating.toFixed(1)}</span>
-                  <span className="text-sm text-slate-500 font-medium underline decoration-slate-300 underline-offset-4">({count} avaliações)</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Owner Section */}
-            <div className="mb-10 p-5 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-between flex-wrap gap-4">
-               <div className="flex items-center gap-4">
-                 <div className="w-14 h-14 rounded-full bg-gradient-to-br from-brand-600 to-brand-800 flex items-center justify-center text-white font-bold text-xl shadow-md">
-                   {owner.name.charAt(0)}
-                 </div>
-                 <div>
-                   <p className="text-xs text-slate-500 font-semibold uppercase tracking-wider mb-0.5">Anunciante</p>
-                   <p className="text-base font-bold text-slate-900">{owner.company} ({owner.name})</p>
-                   <p className="text-xs text-brand-600 font-medium flex items-center gap-1 mt-1">
-                     <span className="w-2 h-2 rounded-full bg-brand-400 animate-pulse" />
-                     {owner.responseTime}
-                   </p>
-                 </div>
-               </div>
-               <button 
-                 onClick={() => { openChat(machineOriginal.id); navigate({ name: 'messages' }); }}
-                 className="btn btn-secondary shadow-sm bg-white"
-               >
-                 <MessageCircle className="w-5 h-5" />
-                 Conversar via Chat
-               </button>
-            </div>
-
-            {/* Technical Specs Grid */}
-            <div className="mb-10">
-              <h2 className="text-xl font-bold text-slate-900 mb-6 flex items-center gap-2">
-                <Wrench className="w-5 h-5 text-brand-600" />
-                Especificações Técnicas
-              </h2>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100">
-                  <p className="text-[11px] text-slate-500 font-bold mb-1 uppercase tracking-wider">Potência</p>
-                  <p className="text-base font-extrabold text-slate-900">{machineOriginal.power}</p>
-                </div>
-                <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100">
-                  <p className="text-[11px] text-slate-500 font-bold mb-1 uppercase tracking-wider">Horas Trabalhadas</p>
-                  <p className="text-base font-extrabold text-slate-900">{machineOriginal.hoursUsed.toLocaleString('pt-BR')} h</p>
-                </div>
-                <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100">
-                  <p className="text-[11px] text-slate-500 font-bold mb-1 uppercase tracking-wider">Combustível</p>
-                  <p className="text-base font-extrabold text-slate-900">{machineOriginal.fuelType}</p>
-                </div>
-                <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100">
-                  <p className="text-[11px] text-slate-500 font-bold mb-1 uppercase tracking-wider">Transmissão</p>
-                  <p className="text-base font-extrabold text-slate-900">{machineOriginal.transmission}</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Description */}
-            <div className="mb-8">
-              <h2 className="text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
-                <FileText className="w-5 h-5 text-brand-600" />
-                Descrição do Anunciante
-              </h2>
-              <p className="text-base text-slate-600 leading-relaxed bg-slate-50 p-6 rounded-2xl border border-slate-100">
-                {machineOriginal.description}
-              </p>
-            </div>
-            
-            {/* Features list */}
-            {machineOriginal.features && machineOriginal.features.length > 0 && (
-              <div className="mb-10">
-                <h2 className="text-sm font-bold text-slate-900 mb-3 uppercase tracking-wider">Destaques</h2>
-                <div className="flex flex-wrap gap-2">
-                  {machineOriginal.features.map(f => (
-                    <span key={f} className="px-3 py-1.5 bg-brand-50 text-brand-800 text-sm font-medium rounded-lg border border-brand-200">
-                      ✓ {f}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* ─── Reviews Module ─── */}
-            <div className="border-t border-slate-100 pt-10">
-              <h2 className="text-xl font-bold text-slate-900 mb-6 flex items-center gap-2">
-                <Star className="w-5 h-5 text-amber-500 fill-amber-500" />
-                Avaliações
-              </h2>
-              
-              {/* Average & Bars */}
-              <div className="flex flex-col md:flex-row gap-8 mb-10 bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
-                <div className="flex flex-col items-center justify-center shrink-0">
-                  <span className="text-5xl font-extrabold text-slate-900">{rating.toFixed(1)}</span>
-                  <div className="flex items-center gap-1 my-2">
-                    {[1, 2, 3, 4, 5].map((s) => (
-                      <Star key={s} className={`w-4 h-4 ${s <= Math.round(rating) ? 'text-amber-400 fill-amber-400' : 'text-slate-200 fill-slate-200'}`} />
-                    ))}
-                  </div>
-                  <span className="text-sm font-medium text-slate-500">{count} avaliações</span>
-                </div>
-                
-                <div className="flex-1 flex flex-col justify-center gap-2">
-                  {[5, 4, 3, 2, 1].map((stars) => {
-                    const percent = stars === 5 ? 75 : stars === 4 ? 15 : stars === 3 ? 5 : stars === 2 ? 3 : 2;
-                    return (
-                      <div key={stars} className="flex items-center gap-3">
-                        <span className="text-xs font-bold text-slate-500 w-8 text-right">{stars} ★</span>
-                        <div className="flex-1 h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                          <div className="h-full bg-amber-400 rounded-full" style={{ width: `${percent}%` }} />
-                        </div>
-                        <span className="text-xs font-medium text-slate-400 w-8">{percent}%</span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Review Form */}
-              <div className="mb-10 bg-slate-50 p-6 rounded-3xl border border-slate-200">
-                <h3 className="font-bold text-slate-900 mb-4">Deixe sua avaliação</h3>
-                <div className="flex items-center gap-2 mb-4">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <button key={star} type="button" className="group text-slate-300 hover:text-amber-400 focus:text-amber-400 transition-colors">
-                      <Star className="w-8 h-8 fill-current group-hover:fill-current group-focus:fill-current" />
-                    </button>
-                  ))}
-                </div>
-                <textarea 
-                  placeholder="Como foi o uso desta máquina na sua lavoura?" 
-                  className="w-full min-h-[100px] p-4 rounded-xl border border-slate-200 resize-none outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 text-sm mb-4"
-                ></textarea>
-                <div className="flex items-center justify-between">
-                  <button className="flex items-center gap-2 text-sm font-semibold text-brand-600 px-3 py-2 rounded-lg hover:bg-brand-50 transition-colors">
-                    <span className="w-5 h-5 flex items-center justify-center border-2 border-current rounded border-dashed text-xl leading-none">+</span>
-                    Anexar fotos da operação
-                  </button>
-                  <button className="btn btn-primary shadow-sm" onClick={() => {}}>Enviar Avaliação</button>
-                </div>
-              </div>
-
-              {/* Past Reviews */}
-              <div className="space-y-6">
-                {[
-                  { name: 'João Batista', date: 'Há 2 semanas', comment: 'Trator excelente! Trabalhou super bem no preparo do solo lá em Juazeiro, motor não perde força.', rating: 5 },
-                  { name: 'Agro Silva', date: 'Há 1 mês', comment: 'Muito econômico no consumo de diesel, mas o ar-condicionado parou por algumas horas, de resto tudo certo.', rating: 4 },
-                  { name: 'Fazenda Rio Verde', date: 'Há 2 meses', comment: 'Implemento novo, zero problemas durante o plantio da soja. Recomendo o proprietário, muito atencioso.', rating: 5 }
-                ].map((rev, i) => (
-                  <div key={i} className="flex gap-4 p-5 rounded-2xl bg-white border border-slate-100 shadow-sm">
-                    <div className="w-10 h-10 rounded-full bg-brand-100 flex items-center justify-center text-brand-700 font-bold shrink-0">
-                      {rev.name.charAt(0)}
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2 mb-1">
-                        <h4 className="font-bold text-slate-900 text-sm">{rev.name}</h4>
-                        <span className="text-xs text-slate-400">{rev.date}</span>
-                      </div>
-                      <div className="flex items-center gap-1 mb-2">
-                        {[1, 2, 3, 4, 5].map((s) => (
-                          <Star key={s} className={`w-3.5 h-3.5 ${s <= rev.rating ? 'text-amber-400 fill-amber-400' : 'text-slate-200 fill-slate-200'}`} />
-                        ))}
-                      </div>
-                      <p className="text-sm text-slate-600 leading-relaxed">{rev.comment}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-          </div>
+    <div className="page-scroll has-action-bar bg-n-50">
+      <div className="mx-auto w-full lg:max-w-[1120px] lg:px-8 lg:py-6">
+        {/* Breadcrumb (desktop) */}
+        <div className="crumbs mb-4 hidden lg:flex">
+          <button type="button" onClick={() => navigate({ name: 'map' })}>Início</button>
+          <ChevronRight className="size-3.5" />
+          <button type="button" onClick={() => navigate({ name: 'search' })}>{machine.category}</button>
+          <ChevronRight className="size-3.5" />
+          <b>{machine.name}</b>
         </div>
 
-        {/* ─── Sticky Sidebar (Desktop) / Footer (Mobile) ─── */}
-        <div className="fixed bottom-0 left-0 right-0 lg:static lg:w-[400px] lg:flex-shrink-0 z-[400] pb-safe lg:pb-0">
-          <div className="bg-white border-t lg:border border-slate-200 lg:rounded-3xl shadow-[0_-10px_40px_rgba(0,0,0,0.05)] lg:shadow-xl p-5 lg:p-8 lg:sticky lg:top-8">
-            
-            <div className="flex items-center justify-between mb-6 bg-amber-50 p-5 rounded-2xl border border-amber-100">
-              <div>
-                <p className="text-xs text-amber-700 font-bold uppercase tracking-wider mb-1">Valor da diária</p>
-                <div className="flex items-baseline gap-1">
-                  <span className="text-3xl font-extrabold text-amber-600">{formatBRL(machineOriginal.dailyRate)}</span>
+        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-10">
+          <div className="min-w-0">
+            {/* Hero */}
+            <MachineGallery images={machine.images} alt={machine.name} className="h-[230px] sm:h-[300px] lg:h-[440px] lg:rounded-3xl">
+              <div className="pointer-events-none absolute inset-x-3 top-3 flex items-center justify-between lg:hidden" style={{ top: 'max(env(safe-area-inset-top), 12px)' }}>
+                <button type="button" onClick={() => goBack({ name: 'map' })} className={cn(overlayBtn, 'pointer-events-auto')} aria-label="Voltar">
+                  <ArrowLeft className="size-5" />
+                </button>
+                <div className="pointer-events-auto flex gap-2">
+                  <button type="button" onClick={share} className={overlayBtn} aria-label="Compartilhar">
+                    <Share2 className="size-[18px]" />
+                  </button>
+                  <FavoriteButton machineId={machine.id} className="size-[38px] [&_svg]:size-[19px]" />
                 </div>
               </div>
-              <div className="text-right border-l pl-4 border-amber-200">
-                <p className="text-xs text-amber-700 font-bold uppercase tracking-wider mb-1">Entrega</p>
-                <p className="text-lg font-bold text-amber-900">{formatBRL(machineOriginal.deliveryFee)}</p>
+            </MachineGallery>
+
+            <div className="flex flex-col gap-[18px] px-5 pb-5 pt-4 lg:px-0">
+              {/* Badges + título */}
+              <div className="flex flex-col gap-2">
+                <div className="flex flex-wrap gap-1.5">
+                  <StatusBadge status={status} />
+                  <span className="badge badge-pill badge-brand">{categorySingular[machine.category]}</span>
+                  <span className="badge badge-pill badge-teal">
+                    <Clock className="size-3" /> Anunciada há {plural(machine.listedDaysAgo, 'dia', 'dias')}
+                  </span>
+                </div>
+                <div className="flex items-start justify-between gap-3">
+                  <h1 className="font-display text-[22px] font-extrabold leading-tight text-n-900 lg:text-[30px]">{machine.name}</h1>
+                  <div className="hidden items-center gap-2 lg:flex">
+                    <button type="button" onClick={share} className="btn btn-neutral btn-sm"><Share2 className="size-4" /> Compartilhar</button>
+                    <FavoriteButton machineId={machine.id} variant="plain" />
+                  </div>
+                </div>
+                <p className="flex items-center gap-1.5 text-[13.5px] text-n-600">
+                  <svg className="size-3.5 text-n-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>
+                  {machine.location.city}, {machine.location.state} · {formatKm(machine.location.distanceKm)} de você
+                </p>
+                <p className="flex items-center gap-2.5 text-[13px]">
+                  <span className="flex items-center gap-1 font-semibold text-n-900"><Star className="size-3.5 fill-orange-500 text-orange-500" /> {formatRating(rating)}</span>
+                  <button type="button" onClick={() => document.getElementById('avaliacoes')?.scrollIntoView({ behavior: 'smooth' })} className="text-n-600 underline-offset-2 hover:underline">{plural(count, 'avaliação', 'avaliações')}</button>
+                </p>
+              </div>
+
+              {/* Painel de preço */}
+              <div className="price-panel">
+                <div>
+                  <small>Valor da diária</small>
+                  <p className="font-display text-[26px] font-extrabold leading-none text-orange-500">{formatBRLShort(machine.dailyRate)}</p>
+                </div>
+                <div className="text-right">
+                  <small>{machine.delivers ? 'Entrega estimada' : 'Entrega'}</small>
+                  <p className="font-display text-[15px] font-bold text-n-900">{machine.delivers ? formatBRLShort(machine.deliveryFee) : 'Só retirada'}</p>
+                </div>
+              </div>
+
+              {/* Tiles */}
+              <div className="flex gap-2.5">
+                <div className="info-tile">
+                  <CalendarCheck className="size-5" />
+                  <div>
+                    <small>Disponível há</small>
+                    <b>{plural(machine.listedDaysAgo, 'dia', 'dias')}</b>
+                  </div>
+                </div>
+                <div className="info-tile">
+                  <Wrench className="size-5" />
+                  <div>
+                    <small>Última manutenção</small>
+                    <b>há {plural(machine.lastMaintenanceMonthsAgo, 'mês', 'meses')}</b>
+                  </div>
+                </div>
+              </div>
+
+              {/* Informações */}
+              <div>
+                <SectionTitle>Informações da máquina</SectionTitle>
+                <div className="grid grid-cols-2 gap-px overflow-hidden rounded-[14px] bg-green-500/12">
+                  {specs.map(([k, v, full]) => (
+                    <div key={k} className={cn('bg-white px-3.5 py-3', full && 'col-span-2')}>
+                      <small className="block text-[11.5px] tracking-[0.02em] text-n-600">{k}</small>
+                      <b className="font-display text-[14px] font-bold text-n-900">{v}</b>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Descrição */}
+              <div>
+                <SectionTitle>Função e descrição</SectionTitle>
+                <p className="text-[14.5px] leading-relaxed text-n-600">{machine.description}</p>
+                {machine.features.length > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {machine.features.map((f) => (
+                      <span key={f} className="badge badge-pill badge-brand h-7 text-[12.5px]">
+                        <CheckCircle2 className="size-3" /> {f}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Proprietário */}
+              <div>
+                <SectionTitle>Proprietário</SectionTitle>
+                <div className="card p-4">
+                  <div className="flex items-center gap-3">
+                    <OwnerAvatar owner={owner} size="size-16" showVerified={false} />
+                    <div className="min-w-0 flex-1">
+                      <p className="font-display text-[16px] font-bold text-n-900">{owner.company}</p>
+                      <p className="mt-0.5 flex items-center gap-2 text-[12.5px] text-n-600">
+                        <span className="flex items-center gap-1 font-semibold text-n-900"><Star className="size-3.5 fill-orange-500 text-orange-500" /> {formatRating(owner.rating)}</span>
+                        {owner.rentals} locações
+                      </p>
+                      {owner.verified && <p className="mt-1 flex items-center gap-1 text-[12px] font-semibold text-green-600"><ShieldCheck className="size-3.5" /> Identidade verificada</p>}
+                    </div>
+                  </div>
+                  <p className="mt-3 flex items-center gap-1.5 text-[12.5px] text-n-600"><Clock className="size-3.5" /> Na plataforma desde {owner.memberSince} · {owner.responseTime}</p>
+                  <div className="mt-3 flex gap-2">
+                    <button type="button" onClick={() => pushToast({ tone: 'info', title: owner.company, description: `${owner.rentals} locações · ${owner.pickupAddress}` })} className="btn btn-secondary btn-sm flex-1 h-[42px]">Ver perfil</button>
+                    <button type="button" onClick={() => startChat(machine.id)} className="btn btn-primary btn-sm flex-1 h-[42px]"><MessageCircle className="size-4" /> Conversar</button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Disponibilidade */}
+              <div>
+                <SectionTitle>Disponibilidade</SectionTitle>
+                <button type="button" onClick={() => setShowCalendar(true)} className="card flex w-full items-center gap-3 p-4 text-left transition-colors hover:bg-n-25">
+                  <CalendarDays className="size-[22px] text-green-600" />
+                  <span className="min-w-0 flex-1">
+                    <b className="block font-display text-[14.5px] font-bold text-n-900">Ver calendário e escolher datas</b>
+                    <span className="text-[12.5px] text-n-600">{busyThisMonth > 0 ? `${plural(busyThisMonth, 'dia já reservado', 'dias já reservados')} neste mês` : 'Agenda livre neste mês'}</span>
+                  </span>
+                  <ChevronRight className="size-[18px] text-n-400" />
+                </button>
+              </div>
+
+              {/* Avaliações */}
+              <div id="avaliacoes" className="scroll-mt-20">
+                <SectionTitle action={hasRented ? <button type="button" onClick={() => setShowReview(true)} className="text-[13px] font-semibold text-green-600">Avaliar</button> : undefined}>Avaliações</SectionTitle>
+                <div className="card mb-3 flex items-center gap-5 p-4">
+                  <div className="text-center">
+                    <p className="font-display text-[40px] font-extrabold leading-none text-n-900">{formatRating(rating)}</p>
+                    <Stars value={rating} size="size-3.5" />
+                    <p className="mt-1 text-[11.5px] text-n-600">{count} avaliações</p>
+                  </div>
+                  <div className="flex-1 space-y-1.5">
+                    {[5, 4, 3, 2, 1].map((s) => {
+                      const pct = s === 5 ? 78 : s === 4 ? 14 : s === 3 ? 5 : s === 2 ? 2 : 1;
+                      return (
+                        <div key={s} className="flex items-center gap-2 text-[11px] text-n-600">
+                          <span className="w-3 text-right font-semibold">{s}</span>
+                          <div className="h-2 flex-1 overflow-hidden rounded-full bg-n-100"><div className="h-full rounded-full bg-orange-500" style={{ width: `${pct}%` }} /></div>
+                          <span className="w-7">{pct}%</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+                <div className="space-y-2.5">
+                  {reviews.slice(0, 4).map((rev) => (
+                    <div key={rev.id} className="card flex gap-3 p-4">
+                      <div className="grid size-10 shrink-0 place-items-center rounded-full bg-green-100 font-display font-bold text-green-700">{rev.author.charAt(0)}</div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <h4 className="text-sm font-bold text-n-900">{rev.author}</h4>
+                          <span className="text-xs text-n-500">{formatDate(rev.date, { day: '2-digit', month: 'short', year: 'numeric' })}</span>
+                        </div>
+                        <Stars value={rev.rating} size="size-3" />
+                        <p className="mt-1.5 text-[13.5px] leading-relaxed text-n-600">{rev.comment}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
-
-            <div className="hidden lg:flex mb-8 bg-slate-50 p-4 rounded-2xl border border-slate-100 items-start gap-3">
-              <ShieldCheck className="w-6 h-6 text-brand-600 flex-shrink-0" />
-              <p className="text-sm text-slate-600 leading-relaxed font-medium">
-                Compra Garantida. O valor só é liberado ao proprietário após você receber e inspecionar a máquina na sua fazenda.
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-3">
-              <button
-                onClick={() => setIsModalOpen(true)}
-                disabled={status !== 'available'}
-                className="btn btn-primary w-full py-4 text-lg"
-              >
-                {status === 'available' ? 'Alugar Agora' : 'Máquina Indisponível'}
-              </button>
-            </div>
-            
-            <p className="text-center text-xs text-slate-400 mt-4 font-medium hidden lg:block">
-              Você não será cobrado ainda.
-            </p>
           </div>
+
+          {/* Buy-box (desktop) */}
+          {isDesktop && <div className="sticky top-6">{bookingBox}</div>}
         </div>
       </div>
 
-      {/* ─── Reservation Modal (Checkout) ─── */}
-      <AnimatePresence>
-        {isModalOpen && (
-          <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 z-[700] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm"
-              onClick={(e) => {
-                if (e.target === e.currentTarget && !isReserving) setIsModalOpen(false);
-              }}
-            >
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95, y: 20 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95, y: 20 }}
-                className="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 mx-4 flex flex-col"
-              >
-              {/* Header */}
-              <div className="flex justify-between items-center mb-4">
-                <h3 className="text-xl font-extrabold text-slate-900">Finalizar Aluguel</h3>
-                <button
-                  onClick={() => !isReserving && setIsModalOpen(false)}
-                  className="icon-btn"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-              
-              <div className="flex gap-4 items-center border-b border-slate-100 pb-4 mb-4">
-                <img src={machineOriginal.image} alt="Máquina" className="w-16 h-16 rounded-md object-cover" />
-                <div>
-                  <h4 className="font-bold text-slate-900 line-clamp-1">{machineOriginal.name}</h4>
-                  <p className="text-sm text-slate-500">{owner.company}</p>
-                </div>
-              </div>
+      {/* Barra de ação (mobile) — Figma: "Pegar agora" + "Reservar" */}
+      {!isDesktop && (
+        <div className="action-bar">
+          <button type="button" onClick={pickupNow} disabled={status !== 'available'} className="btn btn-secondary flex-1">Pegar agora</button>
+          <button type="button" onClick={() => reserve()} disabled={!canRent} className="btn btn-primary flex-1">{canRent ? 'Reservar' : statusLabel(status)}</button>
+        </div>
+      )}
 
-              <div className="mb-4">
-                <h4 className="text-sm font-bold text-slate-900 mb-2 uppercase tracking-wider">Forma de Pagamento</h4>
-                <div className="grid grid-cols-2 gap-3">
-                  <button 
-                    onClick={() => setPaymentMethod('pix')}
-                    className={`p-3 rounded-lg border text-center transition-colors flex flex-col items-center justify-center gap-1 ${paymentMethod === 'pix' ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-slate-200 text-slate-500 hover:bg-slate-50'}`}
-                  >
-                    <SmartphoneNfc className="w-5 h-5" />
-                    <span className="text-sm font-bold">PIX</span>
-                  </button>
-                  <button 
-                    onClick={() => setPaymentMethod('card')}
-                    className={`p-3 rounded-lg border text-center transition-colors flex flex-col items-center justify-center gap-1 ${paymentMethod === 'card' ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-slate-200 text-slate-500 hover:bg-slate-50'}`}
-                  >
-                    <CreditCard className="w-5 h-5" />
-                    <span className="text-sm font-bold">Cartão</span>
-                  </button>
-                </div>
-              </div>
+      {/* Sheet: calendário */}
+      <Sheet open={showCalendar} onClose={() => setShowCalendar(false)} title="Disponibilidade">
+        <Calendar machineId={machine.id} startDate={calRange.start} endDate={calRange.end} minDays={machine.minDays} onChange={(start, end) => setCalRange({ start, end })} />
+        <button
+          type="button"
+          disabled={!calRange.start}
+          onClick={() => {
+            setShowCalendar(false);
+            reserve({ startDate: calRange.start, endDate: calRange.end });
+          }}
+          className="btn btn-primary mt-4 w-full"
+        >
+          {calRange.start ? `Reservar ${formatDate(calRange.start)}${calRange.end !== calRange.start ? ` → ${formatDate(calRange.end)}` : ''}` : 'Selecione as datas'}
+        </button>
+      </Sheet>
 
-              <div className="mb-2">
-                <div className="flex justify-between items-center text-sm text-slate-600 my-1">
-                  <span>1x Diária</span>
-                  <span className="font-medium">{formatBRL(machineOriginal.dailyRate)}</span>
-                </div>
-                <div className="flex justify-between items-center text-sm text-slate-600 my-1">
-                  <span>Entrega e Retirada</span>
-                  <span className="font-medium">{formatBRL(machineOriginal.deliveryFee)}</span>
-                </div>
-                <div className="flex justify-between items-center text-sm text-slate-600 my-1">
-                  <span>Taxa MaqJá (Seguro)</span>
-                  <span className="font-medium">{formatBRL(45)}</span>
-                </div>
-                <div className="flex justify-between items-center font-bold text-lg text-slate-900 mt-2 border-t border-slate-100 pt-2">
-                  <span>Total</span>
-                  <span>{formatBRL(machineOriginal.dailyRate + machineOriginal.deliveryFee + 45)}</span>
-                </div>
-              </div>
-
-              <div className="mt-6">
-                <button
-                  onClick={handleReserveConfirm}
-                  disabled={isReserving}
-                  className="btn btn-primary w-full py-3"
-                >
-                {isReserving ? (
-                  <>
-                    <svg className="animate-spin w-5 h-5 text-white" viewBox="0 0 24 24" fill="none">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                    </svg>
-                    Processando...
-                  </>
-                ) : (
-                  `Pagar ${formatBRL(machineOriginal.dailyRate + machineOriginal.deliveryFee + 45)}`
-                  )}
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* ─── Success Toast ─── */}
-      <AnimatePresence>
-        {showSuccessToast && (
-          <div className="fixed top-6 left-1/2 -translate-x-1/2 z-[800]">
-            <motion.div
-              initial={{ opacity: 0, y: -20, scale: 0.9 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -20, scale: 0.9 }}
-              className="flex items-center gap-3 bg-white border border-brand-200 text-slate-900 px-6 py-4 rounded-2xl shadow-xl"
-            >
-              <div className="w-10 h-10 bg-brand-100 rounded-full flex items-center justify-center">
-                <CheckCircle2 className="w-6 h-6 text-brand-600" />
-              </div>
-              <div>
-                <p className="font-extrabold text-lg">Reserva Confirmada!</p>
-                <p className="text-sm text-slate-500 font-medium">A máquina foi reservada com sucesso.</p>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+      {/* Sheet: avaliar */}
+      <Sheet open={showReview} onClose={() => setShowReview(false)} title="Avaliar máquina">
+        <div className="space-y-4 py-1">
+          <StarInput value={reviewStars} onChange={setReviewStars} />
+          <textarea value={reviewText} onChange={(e) => setReviewText(e.target.value)} rows={4} placeholder="Como foi a experiência com esta máquina?" className="input h-auto py-3" />
+          <button
+            type="button"
+            disabled={reviewText.trim().length < 5}
+            onClick={() => {
+              addReview({ machineId: machine.id, author: 'Você', rating: reviewStars, comment: reviewText.trim() });
+              setShowReview(false);
+              setReviewText('');
+            }}
+            className="btn btn-primary w-full"
+          >
+            Publicar avaliação
+          </button>
+        </div>
+      </Sheet>
     </div>
   );
 }

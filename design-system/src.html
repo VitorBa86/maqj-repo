@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MaqJá · Design System 1.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* =========================================================================
+   MAQJÁ DESIGN SYSTEM — TOKENS
+   Copie este bloco :root para o produto. Tudo abaixo consome estes tokens.
+   ========================================================================= */
+:root{
+  /* Primária · Verde Agrícola */
+  --green-50:#EEF6EC; --green-100:#D7EBD3; --green-200:#B3D9AC; --green-300:#84C07A;
+  --green-400:#57A44C; --green-500:#2E7D32; --green-600:#276B2B; --green-700:#1F5A24;
+  --green-800:#1B4D22; --green-900:#12351A;
+  /* Secundária · Verde Broto (logo) */
+  --lime-50:#F4F9E8; --lime-100:#E4F0C6; --lime-300:#B9D872; --lime-500:#93BE37; --lime-700:#5E7F1C;
+  /* Destaque · Laranja Colheita */
+  --orange-50:#FFF4E5; --orange-100:#FFE3BF; --orange-200:#FFCB85; --orange-300:#FFB04D;
+  --orange-400:#FD9A1F; --orange-500:#FB8C00; --orange-600:#E67A00; --orange-700:#C26400; --orange-800:#8F4A00;
+  /* Neutros (tingidos de verde) */
+  --n-0:#FFFFFF; --n-25:#F8FAF6; --n-50:#F4F6F3; --n-100:#EBEFE9; --n-200:#DDE4DB;
+  --n-300:#C5CFC4; --n-400:#9AA79C; --n-500:#738276; --n-600:#5B6B5E; --n-700:#3D4C40;
+  --n-800:#26352A; --n-900:#16241A;
+  /* Semânticas */
+  --success-500:#2E7D32; --success-50:#EEF6EC;
+  --warning-500:#FB8C00; --warning-50:#FFF4E5;
+  --danger-500:#D32F2F; --danger-700:#A82424; --danger-50:#FDECEC;
+  --info-500:#1E6FB8; --info-50:#E8F1FA;
+  /* Categorias de máquina */
+  --cat-trator:#2E7D32; --cat-pulverizador:#0E7C7B; --cat-implemento:#8D6E3A; --cat-colheitadeira:#A65F1E;
+
+  /* Aliases semânticos (use estes nos componentes) */
+  --bg-app:var(--n-50); --bg-surface:var(--n-0); --bg-subtle:var(--n-25); --bg-muted:var(--n-100);
+  --bg-brand:var(--green-500); --bg-brand-subtle:var(--green-50); --bg-accent-subtle:var(--orange-50);
+  --text-primary:var(--n-900); --text-secondary:var(--n-600); --text-tertiary:var(--n-500);
+  --text-disabled:var(--n-400); --text-brand:var(--green-500); --text-accent:var(--orange-700);
+  --text-price:var(--orange-500); --text-on-brand:#FFFFFF;
+  --border-default:rgba(46,125,50,.14); --border-strong:var(--n-300); --border-brand:var(--green-500);
+
+  /* Tipografia */
+  --font-display:'Manrope',system-ui,sans-serif;
+  --font-body:'Inter',system-ui,-apple-system,sans-serif;
+  --font-mono:'Roboto Mono',ui-monospace,monospace;
+
+  /* Espaçamento — grid de 4pt */
+  --sp-0:0; --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px;
+  --sp-8:32px; --sp-10:40px; --sp-12:48px; --sp-16:64px; --sp-20:80px;
+
+  /* Raios */
+  --r-xs:6px; --r-sm:8px; --r-md:12px; --r-lg:14px; --r-xl:18px; --r-2xl:24px; --r-3xl:36px; --r-full:999px;
+
+  /* Elevação */
+  --sh-0:none;
+  --sh-1:0 1px 2px rgba(22,36,26,.06);
+  --sh-2:0 2px 12px rgba(22,36,26,.06);
+  --sh-3:0 6px 22px rgba(22,36,26,.10);
+  --sh-4:0 -4px 24px rgba(22,36,26,.12);
+  --sh-5:0 24px 70px rgba(22,36,26,.22);
+  --sh-brand:0 8px 20px rgba(46,125,50,.35);
+  --focus-ring:0 0 0 3px rgba(46,125,50,.28);
+
+  /* Motion */
+  --ease-standard:cubic-bezier(.4,0,.2,1); --ease-out:cubic-bezier(0,0,.2,1); --ease-spring:cubic-bezier(.34,1.56,.64,1);
+  --dur-fast:120ms; --dur-base:250ms; --dur-slow:400ms;
+
+  /* Layout */
+  --header-h:64px; --nav-h:76px; --topbar-h:72px; --container:1280px;
+}
+
+/* ============================ BASE ============================ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-body);font-size:15px;line-height:1.5;color:var(--text-primary);background:#E9EEE6;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit;border:none;background:none;outline:none}
+img{display:block}
+.ic{width:20px;height:20px;flex-shrink:0;display:block}
+.logo{display:block;height:auto}
+
+/* ============================ DOC CHROME ============================ */
+.doc{width:1440px;margin:0 auto;background:#fff}
+.ds-section{position:relative;width:1440px;padding:88px 80px 96px;background:#fff;border-bottom:1px solid var(--n-100)}
+.ds-section.tint{background:var(--n-25)}
+.sec-head{display:grid;grid-template-columns:120px 1fr 360px;gap:32px;align-items:end;margin-bottom:56px;padding-bottom:28px;border-bottom:1px solid var(--n-200)}
+.sec-num{font:800 56px/1 var(--font-display);color:var(--green-100);letter-spacing:-.02em}
+.sec-kicker{font:600 12px/1 var(--font-body);letter-spacing:.14em;text-transform:uppercase;color:var(--green-500);margin-bottom:12px}
+.sec-title{font:800 40px/1.1 var(--font-display);letter-spacing:-.02em;color:var(--n-900)}
+.sec-desc{font-size:15px;line-height:1.6;color:var(--n-600)}
+.sub{font:700 20px/1.3 var(--font-display);color:var(--n-900);margin:56px 0 8px;display:flex;align-items:center;gap:12px}
+.sub-desc{font-size:14px;color:var(--n-600);margin-bottom:24px;max-width:760px}
+.tag-mono{font:500 11.5px/1 var(--font-mono);color:var(--green-700);background:var(--green-50);padding:5px 8px;border-radius:6px;white-space:nowrap}
+.muted-mono{font:400 11.5px/1.4 var(--font-mono);color:var(--n-500)}
+.panel{background:var(--n-50);border:1px solid var(--n-100);border-radius:20px;padding:32px}
+.panel.white{background:#fff}
+.row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;gap:12px}
+.g2>*,.g3>*,.g4>*{min-width:0}
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.spec-label{font:600 11px/1 var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--n-500);margin-bottom:12px}
+.platform{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font:600 11px/1 var(--font-body);letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border-radius:999px}
+.platform.m{background:var(--green-500);color:#fff}
+.platform.d{background:var(--n-900);color:#fff}
+.do,.dont{border-radius:16px;padding:20px;border:1px solid}
+.do{border-color:var(--green-200);background:var(--green-50)}
+.dont{border-color:#F5C2C2;background:var(--danger-50)}
+.do-h,.dont-h{display:flex;align-items:center;gap:8px;font:700 13px/1 var(--font-body);margin-bottom:12px}
+.do-h{color:var(--green-700)} .dont-h{color:var(--danger-700)}
+.do p,.dont p{font-size:13.5px;color:var(--n-700)}
+
+/* Cover */
+.cover{background:radial-gradient(900px 520px at 85% 10%,rgba(147,190,55,.35),transparent 60%),linear-gradient(160deg,#1B4D22 0%,#12351A 100%);color:#fff;padding:96px 80px;border:none;overflow:hidden}
+.cover .logo-full-white{width:340px}
+.cover h1{font:800 84px/1 var(--font-display);letter-spacing:-.035em;margin:72px 0 24px;max-width:1100px}
+.cover h1 span{color:var(--lime-500)}
+.cover p.lead{font-size:20px;line-height:1.55;color:rgba(255,255,255,.78);max-width:640px}
+.cover-meta{display:flex;gap:48px;margin-top:72px;padding-top:32px;border-top:1px solid rgba(255,255,255,.14)}
+.cover-meta div b{display:block;font:700 28px/1 var(--font-display);margin-bottom:8px}
+.cover-meta div span{font-size:13px;color:rgba(255,255,255,.6)}
+.cover-gear{position:absolute;right:-120px;top:120px;width:620px;opacity:.10}
+.toc{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:56px}
+.toc a{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#fff;text-decoration:none;font-size:14px;font-weight:500}
+.toc a b{font:800 13px/1 var(--font-display);color:var(--lime-500);width:22px}
+
+/* ============================ FOUNDATIONS ============================ */
+.swatch-row{display:grid;grid-template-columns:repeat(10,1fr);border-radius:16px;overflow:hidden;border:1px solid var(--n-100)}
+.sw{height:120px;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;font-size:11.5px;gap:3px}
+.sw b{font:700 12px/1 var(--font-body)}
+.sw span{font:400 11px/1 var(--font-mono);opacity:.85}
+.sw.dark{color:#fff}
+.sw.key{outline:3px solid #fff;outline-offset:-6px}
+.scale-name{display:flex;justify-content:space-between;align-items:baseline;margin:28px 0 10px}
+.scale-name h4{font:700 16px/1 var(--font-display)}
+.big-sw{border-radius:20px;overflow:hidden;border:1px solid var(--n-100);background:#fff}
+.big-sw .chip-c{height:132px;padding:18px;display:flex;align-items:flex-end;color:#fff;font:800 22px/1 var(--font-display)}
+.big-sw .meta{padding:16px 18px;display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--n-600)}
+.big-sw .meta b{color:var(--n-900);font-size:14px}
+.sem-card{border-radius:16px;border:1px solid var(--n-100);padding:16px;display:flex;gap:14px;align-items:center;background:#fff}
+.sem-dot{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;flex-shrink:0}
+.alias-table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff;border-radius:16px;overflow:hidden}
+.alias-table th{text-align:left;font:600 11px/1 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--n-500);padding:14px 16px;background:var(--n-50);border-bottom:1px solid var(--n-100)}
+.alias-table td{padding:12px 16px;border-bottom:1px solid var(--n-100);vertical-align:middle}
+.alias-table tr:last-child td{border-bottom:none}
+.mini-sw{display:inline-block;width:22px;height:22px;border-radius:6px;vertical-align:middle;margin-right:10px;border:1px solid rgba(0,0,0,.06)}
+.contrast{font:600 11.5px/1 var(--font-body);padding:4px 8px;border-radius:6px}
+.contrast.ok{background:var(--green-50);color:var(--green-700)}
+.contrast.lg{background:var(--orange-50);color:var(--orange-700)}
+.contrast.no{background:var(--danger-50);color:var(--danger-700)}
+
+.type-specimen{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:40px}
+.font-card{border-radius:20px;padding:32px;border:1px solid var(--n-100);background:#fff}
+.font-card .aa{font-size:96px;line-height:1;margin:24px 0 16px;letter-spacing:-.03em}
+.font-card .chars{font-size:15px;color:var(--n-600);line-height:1.7;word-break:break-all}
+.type-table{width:100%;border-collapse:collapse}
+.type-table th{text-align:left;font:600 11px/1 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--n-500);padding:12px 12px 12px 0;border-bottom:1px solid var(--n-200)}
+.type-table td{padding:18px 12px 18px 0;border-bottom:1px solid var(--n-100);vertical-align:middle}
+.type-table td.sample{width:46%}
+.type-table .muted-mono{white-space:nowrap}
+
+.space-row{display:flex;align-items:center;gap:20px;padding:10px 0;border-bottom:1px solid var(--n-100)}
+.space-row .bar{height:20px;background:var(--green-300);border-radius:4px}
+.space-row .tk{width:80px}
+.space-row .px{width:60px;font:500 13px/1 var(--font-mono);color:var(--n-600)}
+.space-row .use{font-size:13px;color:var(--n-600)}
+.radius-box{height:112px;background:var(--green-50);border:2px solid var(--green-400);display:grid;place-items:center;font:700 13px/1 var(--font-mono);color:var(--green-700)}
+.elev-box{height:140px;border-radius:18px;background:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:18px;gap:6px}
+.elev-wrap{background:var(--n-50);border-radius:20px;padding:32px;display:grid;grid-template-columns:repeat(6,1fr);gap:24px}
+
+.icon-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:12px}
+.icon-cell{background:#fff;border:1px solid var(--n-100);border-radius:14px;height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--n-800)}
+.icon-cell .ic{width:24px;height:24px}
+.icon-cell span{font:400 10.5px/1 var(--font-mono);color:var(--n-500)}
+.icon-cell.cat{color:var(--green-500);background:var(--green-50);border-color:var(--green-100)}
+
+.bp-table{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.bp{border-radius:18px;border:1px solid var(--n-100);background:#fff;padding:20px}
+.bp h5{font:700 16px/1.2 var(--font-display);margin-bottom:4px}
+.bp .range{font:500 12px/1 var(--font-mono);color:var(--n-500);margin-bottom:16px}
+.bp-cols{display:flex;gap:4px;height:64px;padding:0 6px;background:var(--n-50);border-radius:8px;align-items:stretch;padding-top:6px;padding-bottom:6px}
+.bp-cols i{flex:1;background:rgba(46,125,50,.18);border-radius:3px}
+.bp dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin-top:16px;font-size:13px}
+.bp dt{color:var(--n-500)} .bp dd{font-weight:600;text-align:right}
+
+/* ============================ COMPONENTS ============================ */
+/* Botões */
+.btn{border:1.5px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 22px;border-radius:var(--r-full);font:600 15px/1 var(--font-body);cursor:pointer;white-space:nowrap;transition:background var(--dur-fast) var(--ease-standard)}
+.btn .ic{width:18px;height:18px}
+.btn-primary{background:var(--green-500);color:#fff;box-shadow:0 4px 14px rgba(46,125,50,.28)}
+.btn-primary.is-hover{background:var(--green-600)}
+.btn-primary.is-pressed{background:var(--green-700);box-shadow:none}
+.btn-primary.is-focus{box-shadow:var(--focus-ring)}
+.btn-primary.is-disabled{background:var(--green-200);color:#fff;box-shadow:none}
+.btn-secondary{background:#fff;color:var(--green-500);border-color:var(--green-500)}
+.btn-secondary.is-hover{background:var(--green-50)}
+.btn-secondary.is-pressed{background:var(--green-100)}
+.btn-secondary.is-focus{box-shadow:var(--focus-ring)}
+.btn-secondary.is-disabled{color:var(--n-400);border-color:var(--n-200)}
+.btn-tonal{background:var(--green-50);color:var(--green-700)}
+.btn-tonal.is-hover{background:var(--green-100)}
+.btn-tonal.is-pressed{background:var(--green-200)}
+.btn-tonal.is-focus{box-shadow:var(--focus-ring)}
+.btn-tonal.is-disabled{background:var(--n-100);color:var(--n-400)}
+.btn-accent{background:var(--orange-500);color:#fff;box-shadow:0 4px 14px rgba(251,140,0,.30)}
+.btn-accent.is-hover{background:var(--orange-600)}
+.btn-accent.is-pressed{background:var(--orange-700);box-shadow:none}
+.btn-accent.is-focus{box-shadow:0 0 0 3px rgba(251,140,0,.3)}
+.btn-accent.is-disabled{background:var(--orange-200);box-shadow:none}
+.btn-ghost{color:var(--green-500);padding:0 12px}
+.btn-ghost.is-hover{background:var(--green-50)}
+.btn-ghost.is-pressed{background:var(--green-100)}
+.btn-ghost.is-focus{box-shadow:var(--focus-ring)}
+.btn-ghost.is-disabled{color:var(--n-400)}
+.btn-danger{background:#fff;color:var(--danger-500);border-color:#F2B8B8}
+.btn-danger.is-hover{background:var(--danger-50)}
+.btn-danger.is-pressed{background:#F9D6D6}
+.btn-danger.is-focus{box-shadow:0 0 0 3px rgba(211,47,47,.22)}
+.btn-danger.is-disabled{color:var(--n-400);border-color:var(--n-200)}
+.btn-sm{height:36px;padding:0 16px;font-size:13px}
+.btn-sm .ic{width:16px;height:16px}
+.btn-lg{height:52px;padding:0 28px;font-size:16px}
+.btn-block{width:100%}
+.btn-link{color:var(--green-500);font-weight:700;font-size:14px}
+.icon-btn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--n-800);box-shadow:var(--sh-2)}
+.icon-btn.flat{box-shadow:none;background:transparent}
+.icon-btn.tonal{background:var(--green-50);color:var(--green-500);box-shadow:none}
+.icon-btn.solid{background:var(--green-500);color:#fff;box-shadow:none}
+.icon-btn.sm{width:32px;height:32px}
+.icon-btn.sm .ic{width:16px;height:16px}
+.icon-btn.glass{background:rgba(255,255,255,.92)}
+.fab{width:56px;height:56px;border-radius:50%;background:var(--green-500);color:#fff;display:grid;place-items:center;box-shadow:0 8px 20px rgba(46,125,50,.42),0 0 0 5px #fff}
+.fab .ic{width:24px;height:24px}
+.btn-matrix{display:grid;grid-template-columns:140px repeat(5,1fr);gap:16px 20px;align-items:center}
+.btn-matrix .h{font:600 11px/1 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--n-500)}
+.btn-matrix .rl{font:600 13px/1.3 var(--font-body);color:var(--n-800)}
+.btn-matrix .rl small{display:block;font:400 11px/1.4 var(--font-mono);color:var(--n-500);margin-top:4px}
+
+/* Inputs */
+.field{display:flex;flex-direction:column;gap:8px;width:100%}
+.field-label{font:600 11px/1 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--n-700)}
+.control{display:flex;align-items:center;gap:10px;height:52px;padding:0 16px;border-radius:var(--r-md);background:#fff;border:1px solid var(--n-200);color:var(--n-500)}
+.control .val{flex:1;font-size:15px;color:var(--n-400)}
+.control .val.filled{color:var(--n-900)}
+.control.is-focus{border-color:var(--green-500);box-shadow:var(--focus-ring)}
+.control.is-focus .ic{color:var(--green-500)}
+.control.is-error{border-color:var(--danger-500);box-shadow:0 0 0 3px rgba(211,47,47,.14)}
+.control.is-error .ic{color:var(--danger-500)}
+.control.is-disabled{background:var(--n-100);border-color:var(--n-100)}
+.control.is-success{border-color:var(--green-400)}
+.control.d{height:48px}
+.helper{font-size:12.5px;color:var(--n-500);display:flex;gap:6px;align-items:center}
+.helper .ic{width:14px;height:14px}
+.helper.err{color:var(--danger-500)}
+.caret{width:1.5px;height:20px;background:var(--green-500);margin-left:-8px}
+.search{display:flex;align-items:center;gap:10px;height:52px;padding:0 8px 0 18px;border-radius:var(--r-full);background:#fff;box-shadow:var(--sh-3);color:var(--n-600)}
+.search .val{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;font-size:15px;color:var(--n-500)}
+.search .icon-btn{width:36px;height:36px}
+.search .icon-btn .ic{width:18px;height:18px}
+.search.flat{box-shadow:none;border:1px solid var(--n-200);height:44px}
+.date-box{flex:1;padding:12px 14px;border-radius:var(--r-md);border:1px solid var(--n-200);background:#fff}
+.date-box small{display:block;font:600 10.5px/1 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--n-600);margin-bottom:6px}
+.date-box b{font-size:15px;font-weight:600}
+.date-box b.ph{color:var(--n-400);font-weight:500}
+.date-box.is-active{border:1.5px solid var(--green-500);box-shadow:var(--focus-ring)}
+.radio{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--n-300);background:#fff;flex-shrink:0;display:grid;place-items:center}
+.radio.on{border-color:var(--green-500)}
+.radio.on::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--green-500)}
+.check{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--n-300);background:#fff;flex-shrink:0;display:grid;place-items:center;color:#fff}
+.check.on{background:var(--green-500);border-color:var(--green-500)}
+.check .ic{width:14px;height:14px}
+.toggle{width:44px;height:26px;border-radius:999px;background:var(--n-300);padding:3px;display:flex;flex-shrink:0}
+.toggle::after{content:"";width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle.on{background:var(--green-500);justify-content:flex-end}
+.ctrl-line{display:flex;align-items:center;gap:12px;font-size:14.5px}
+.stepper{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--n-200);border-radius:999px;padding:4px;background:#fff}
+.stepper b{width:40px;text-align:center;font-size:15px}
+.stepper .icon-btn{width:32px;height:32px;box-shadow:none;background:var(--n-50)}
+.stepper .icon-btn .ic{width:16px;height:16px}
+
+/* Option card (radio card) */
+.opt{display:flex;gap:14px;padding:16px;border-radius:var(--r-lg);background:#fff;border:1px solid var(--n-100);box-shadow:var(--sh-2)}
+.opt.on{border:1.5px solid var(--green-500);background:var(--green-50);box-shadow:none}
+.opt .opt-ic{width:40px;height:40px;border-radius:12px;background:var(--green-50);color:var(--green-500);display:grid;place-items:center;flex-shrink:0}
+.opt.on .opt-ic{background:#fff}
+.opt h6{font:600 15px/1.3 var(--font-body);margin-bottom:4px}
+.opt p{font-size:12.5px;color:var(--n-600);line-height:1.45;margin-bottom:8px}
+.opt .body{flex:1}
+
+/* Chips & badges */
+.chip{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 16px;border-radius:var(--r-full);background:#fff;color:var(--n-800);font:600 14px/1 var(--font-body);border:1px solid var(--n-200);white-space:nowrap}
+.chip .ic{width:16px;height:16px;color:var(--green-500)}
+.chip.on{background:var(--green-500);color:#fff;border-color:var(--green-500)}
+.chip.on .ic{color:#fff}
+.chip.soft{background:var(--green-50);color:var(--green-700);border-color:var(--green-200)}
+.chip.sm{height:30px;padding:0 12px;font-size:12.5px;font-weight:500}
+.chip .x{width:14px;height:14px;color:inherit;opacity:.7}
+.badge{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:var(--r-xs);font:600 11.5px/1 var(--font-body);white-space:nowrap}
+.badge .ic{width:12px;height:12px}
+.b-avail{background:var(--orange-50);color:var(--orange-700)}
+.b-brand{background:var(--green-50);color:var(--green-700)}
+.b-success{background:var(--green-100);color:var(--green-800)}
+.b-neutral{background:var(--n-100);color:var(--n-700)}
+.b-danger{background:var(--danger-50);color:var(--danger-700)}
+.b-info{background:var(--info-50);color:var(--info-500)}
+.b-solid{background:var(--green-500);color:#fff}
+.b-solid-orange{background:var(--orange-500);color:#fff}
+.b-glass{background:rgba(22,36,26,.62);color:#fff}
+.code-pill{display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:999px;background:var(--orange-50);color:var(--orange-700);font:800 15px/1 var(--font-display);letter-spacing:.04em}
+.rating{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--n-600)}
+.rating .ic{width:14px;height:14px;color:var(--orange-500);fill:var(--orange-500)}
+.rating b{color:var(--n-900);font-weight:600}
+.meta{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--n-600);flex-wrap:wrap}
+.meta .ic{width:13px;height:13px}
+.meta .dot{width:3px;height:3px;border-radius:50%;background:var(--n-400)}
+.avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 14px/1 var(--font-display);color:#fff;background:#6B4FA0;flex-shrink:0}
+.avatar.xs{width:28px;height:28px;font-size:11px}
+.avatar.lg{width:56px;height:56px;font-size:19px}
+.avatar.xl{width:72px;height:72px;font-size:24px;box-shadow:0 0 0 4px #fff,0 0 0 5.5px var(--green-200)}
+.avatar.g{background:#2F6B8F} .avatar.o{background:#C26400} .avatar.gr{background:var(--green-600)}
+.verified{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--green-500)}
+.verified .ic{width:14px;height:14px}
+.price{font:800 18px/1 var(--font-display);color:var(--text-price);letter-spacing:-.01em}
+.price small{font:500 12px/1 var(--font-body);color:var(--n-600);letter-spacing:0}
+.price.lg{font-size:26px}
+.price.xl{font-size:34px}
+.status-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+/* Cards */
+.card{background:#fff;border-radius:var(--r-xl);box-shadow:var(--sh-2);border:1px solid rgba(22,36,26,.03)}
+.m-card{display:flex;gap:14px;padding:12px;background:#fff;border-radius:var(--r-xl);box-shadow:var(--sh-2)}
+.m-card .ph{width:96px;height:96px;border-radius:var(--r-md);object-fit:cover;flex-shrink:0}
+.m-card .bd{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
+.m-card h6{font:600 15.5px/1.25 var(--font-body)}
+.m-card .badges{display:flex;gap:6px;flex-wrap:wrap}
+.v-card{background:#fff;border-radius:var(--r-xl);box-shadow:var(--sh-2);overflow:hidden}
+.v-card .media{position:relative;height:184px}
+.v-card .media img{width:100%;height:100%;object-fit:cover}
+.v-card .media .icon-btn{position:absolute;top:12px;right:12px}
+.v-card .media .badge{position:absolute;left:12px;top:12px}
+.v-card .bd{padding:16px;display:flex;flex-direction:column;gap:8px}
+.v-card h6{font:600 16px/1.3 var(--font-body)}
+.v-card .ft{display:flex;justify-content:space-between;align-items:center;margin-top:6px;padding-top:12px;border-top:1px solid var(--n-100)}
+.mini-card{display:flex;gap:12px;align-items:center;padding:10px;background:#fff;border-radius:16px;box-shadow:var(--sh-3);width:232px}
+.mini-card img{width:56px;height:56px;border-radius:10px;object-fit:cover}
+.mini-card h6{font:600 13.5px/1.3 var(--font-body)}
+.mini-card .meta{font-size:11.5px}
+.stat{padding:14px;border-radius:var(--r-lg);background:#fff;border:1px solid var(--n-100);flex:1}
+.stat b{display:block;font:800 20px/1 var(--font-display);margin-bottom:6px}
+.stat span{font-size:12px;color:var(--n-600)}
+.stat.d{padding:20px}
+.stat.d b{font-size:28px}
+.stat .trend{font:600 12px/1 var(--font-body);color:var(--green-500);display:inline-flex;gap:4px;align-items:center;margin-top:10px}
+.stat .trend .ic{width:14px;height:14px}
+.price-panel{border-radius:var(--r-lg);padding:16px 18px;background:linear-gradient(135deg,var(--orange-50) 0%,#FFF9F0 100%);border:1px solid var(--orange-100);display:flex;justify-content:space-between;align-items:flex-end}
+.price-panel small{display:block;font-size:12.5px;color:var(--n-600);margin-bottom:8px}
+.price-panel .r{text-align:right}
+.price-panel .r b{font:700 15px/1 var(--font-body)}
+.info-tile{display:flex;gap:12px;align-items:center;padding:14px;border-radius:var(--r-lg);background:#fff;border:1px solid var(--n-100);flex:1}
+.info-tile .ic{color:var(--green-500)}
+.info-tile small{display:block;font-size:11.5px;color:var(--n-600)}
+.info-tile b{font-size:13.5px;font-weight:600}
+.spec-grid{display:grid;grid-template-columns:1fr 1fr;border-radius:var(--r-lg);overflow:hidden;background:#fff;border:1px solid var(--n-100)}
+.spec-grid div{padding:12px 14px;border-bottom:1px solid var(--n-100)}
+.spec-grid div:nth-child(odd){border-right:1px solid var(--n-100)}
+.spec-grid div:nth-last-child(-n+2){border-bottom:none}
+.spec-grid small{display:block;font-size:11.5px;color:var(--n-600);margin-bottom:4px}
+.spec-grid b{font-size:14px;font-weight:600}
+.menu-group{background:#fff;border-radius:var(--r-lg);border:1px solid var(--n-100);overflow:hidden}
+.menu-item{display:flex;align-items:center;gap:14px;height:52px;padding:0 16px;border-bottom:1px solid var(--n-100);font-size:14.5px;font-weight:500}
+.menu-item:last-child{border-bottom:none}
+.menu-item .ic{color:var(--green-500)}
+.menu-item .chev{margin-left:auto;color:var(--n-400);width:16px;height:16px}
+.menu-item.danger,.menu-item.danger .ic{color:var(--danger-500)}
+.menu-item .count{margin-left:auto;background:var(--orange-500);color:#fff;font:700 11px/1 var(--font-body);padding:4px 7px;border-radius:999px}
+.menu-item .count+.chev{margin-left:8px}
+.res-card{background:#fff;border-radius:var(--r-xl);box-shadow:var(--sh-2);padding:14px}
+.res-card .top{display:flex;gap:14px}
+.res-card img{width:76px;height:76px;border-radius:12px;object-fit:cover}
+.res-card .ft{display:flex;align-items:center;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--n-100)}
+.res-card .ft .t small{display:block;font:600 10px/1 var(--font-body);letter-spacing:.08em;color:var(--n-500);margin-bottom:4px}
+.res-card .ft .t b{font:800 15px/1 var(--font-display);color:var(--orange-500)}
+.sum{background:#fff;border-radius:var(--r-lg);border:1px solid var(--n-100);padding:4px 16px}
+.sum-row{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:12px 0;font-size:13.5px;color:var(--n-600);border-bottom:1px solid var(--n-100)}
+.sum-row:last-child{border-bottom:none}
+.sum-row b{color:var(--n-900);font-weight:600;text-align:right}
+.sum-row.total{color:var(--n-900);font-weight:600;font-size:14.5px;align-items:center}
+.pay{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:var(--r-lg);background:#fff;border:1px solid var(--n-100)}
+.pay.on{border:1.5px solid var(--green-500);background:var(--green-50)}
+.pay .pi{width:40px;height:40px;border-radius:10px;background:#fff;border:1px solid var(--n-100);display:grid;place-items:center;color:var(--green-500)}
+.pay h6{font:600 14.5px/1.2 var(--font-body)}
+.pay p{font-size:12px;color:var(--n-600)}
+.pay .radio{margin-left:auto}
+
+/* Navigation */
+.app-header{height:64px;padding:0 16px;display:flex;align-items:center;gap:12px;background:#fff;border-bottom:1px solid var(--n-100)}
+.app-header .logo-full{width:104px}
+.app-header .sp{flex:1}
+.page-header{height:64px;padding:0 12px;display:flex;align-items:center;gap:8px;background:#fff;border-bottom:1px solid var(--n-100)}
+.page-header h3{font:700 17px/1.2 var(--font-display)}
+.page-header p{font-size:12px;color:var(--n-600)}
+.page-header .sp{flex:1}
+.bottom-nav{height:84px;padding:8px 8px 18px;display:flex;align-items:flex-start;background:#fff;border-top:1px solid var(--n-100);box-shadow:0 -2px 12px rgba(22,36,26,.04)}
+.bn-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;font:500 11px/1 var(--font-body);color:var(--n-600);padding-top:6px}
+.bn-item .ic{width:22px;height:22px}
+.bn-item.on{color:var(--green-500);font-weight:600}
+.bn-item.on::before{content:"";position:absolute}
+.bn-center{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:-26px;font:500 11px/1 var(--font-body);color:var(--n-600)}
+.tabs{display:flex;border-bottom:1px solid var(--n-200);background:#fff}
+.tab{flex:1;text-align:center;padding:14px 8px 12px;font:600 14px/1 var(--font-body);color:var(--n-600);border-bottom:2.5px solid transparent;margin-bottom:-1px}
+.tab.on{color:var(--green-500);border-bottom-color:var(--green-500)}
+.tab .n{display:inline-block;margin-left:6px;background:var(--n-100);color:var(--n-700);font-size:11px;padding:3px 6px;border-radius:999px}
+.tab.on .n{background:var(--green-50);color:var(--green-700)}
+.segmented{display:inline-flex;padding:4px;border-radius:999px;background:var(--n-100);gap:2px}
+.segmented span{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 16px;border-radius:999px;font:600 13.5px/1 var(--font-body);color:var(--n-600)}
+.segmented span .ic{width:16px;height:16px}
+.segmented span.on{background:#fff;color:var(--green-600);box-shadow:var(--sh-1)}
+.topbar{height:72px;padding:0 32px;display:flex;align-items:center;gap:28px;background:#fff;border-bottom:1px solid var(--n-100)}
+.topbar .logo-full{width:120px}
+.topbar .search{min-width:200px;flex:1;max-width:520px;height:46px;box-shadow:none;border:1px solid var(--n-200);background:var(--n-25)}
+.topbar .search .icon-btn{width:34px;height:34px}
+.topbar nav{display:flex;gap:4px}
+.topbar nav a{padding:10px 14px;border-radius:10px;font:600 14px/1 var(--font-body);color:var(--n-700);text-decoration:none}
+.topbar nav a.on{color:var(--green-500);background:var(--green-50)}
+.topbar .sp{flex:1}
+.topbar .right{display:flex;align-items:center;gap:12px}
+.sidebar{width:248px;background:#fff;border-right:1px solid var(--n-100);padding:20px 14px;display:flex;flex-direction:column;gap:4px}
+.side-item{display:flex;align-items:center;gap:12px;height:44px;padding:0 14px;border-radius:12px;font:500 14px/1 var(--font-body);color:var(--n-700)}
+.side-item .ic{color:var(--n-500)}
+.side-item.on{background:var(--green-50);color:var(--green-700);font-weight:600}
+.side-item.on .ic{color:var(--green-500)}
+.side-label{font:600 10.5px/1 var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--n-400);padding:18px 14px 8px}
+.crumbs{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--n-500)}
+.crumbs .ic{width:14px;height:14px}
+.crumbs b{color:var(--n-900);font-weight:600}
+.pager{display:flex;gap:6px}
+.pager span{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font:600 13.5px/1 var(--font-body);color:var(--n-700);border:1px solid var(--n-200);background:#fff}
+.pager span.on{background:var(--green-500);border-color:var(--green-500);color:#fff}
+.pager .ic{width:16px;height:16px}
+.progress-steps{display:flex;align-items:center;gap:8px}
+.progress-steps .st{display:flex;align-items:center;gap:8px;font:600 13px/1 var(--font-body);color:var(--n-500)}
+.progress-steps .st i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 12px/1 var(--font-body);font-style:normal;background:var(--n-100);color:var(--n-600)}
+.progress-steps .st.done i{background:var(--green-500);color:#fff}
+.progress-steps .st.on{color:var(--n-900)}
+.progress-steps .st.on i{background:#fff;color:var(--green-600);border:2px solid var(--green-500)}
+.progress-steps .ln{width:40px;height:2px;background:var(--n-200);border-radius:2px}
+.progress-steps .ln.done{background:var(--green-500)}
+
+/* Feedback & overlays */
+.sheet{background:#fff;border-radius:24px 24px 0 0;box-shadow:var(--sh-4);padding:10px 16px 16px}
+.sheet .handle{width:40px;height:4px;border-radius:4px;background:var(--n-300);margin:0 auto 14px}
+.modal{background:#fff;border-radius:24px;box-shadow:var(--sh-5);width:440px;overflow:hidden}
+.modal .mh{padding:24px 24px 0;display:flex;align-items:flex-start;gap:12px}
+.modal .mh h4{font:700 20px/1.25 var(--font-display);flex:1}
+.modal .mb{padding:12px 24px 24px;font-size:14.5px;color:var(--n-600)}
+.modal .mf{padding:16px 24px;display:flex;justify-content:flex-end;gap:12px;background:var(--n-25);border-top:1px solid var(--n-100)}
+.toast{display:inline-flex;align-items:center;gap:12px;padding:14px 18px;border-radius:14px;background:var(--n-900);color:#fff;font-size:14px;box-shadow:var(--sh-3)}
+.toast .ic{width:18px;height:18px;color:var(--lime-500)}
+.toast .act{margin-left:12px;color:var(--lime-500);font-weight:700}
+.alert{display:flex;gap:12px;padding:14px 16px;border-radius:14px;font-size:13.5px;line-height:1.5}
+.alert .ic{width:18px;height:18px;margin-top:1px}
+.alert b{display:block;font-weight:600;margin-bottom:2px}
+.alert.info{background:var(--info-50);color:#174E80}
+.alert.success{background:var(--green-50);color:var(--green-800)}
+.alert.warning{background:var(--orange-50);color:var(--orange-800)}
+.alert.danger{background:var(--danger-50);color:var(--danger-700)}
+.alert.neutral{background:var(--n-50);color:var(--n-700)}
+.success-mark{width:96px;height:96px;border-radius:50%;background:var(--green-50);display:grid;place-items:center}
+.success-mark div{width:68px;height:68px;border-radius:50%;background:var(--green-500);display:grid;place-items:center;color:#fff;box-shadow:var(--sh-brand)}
+.success-mark .ic{width:32px;height:32px}
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:32px 24px}
+.empty .art{width:88px;height:88px;border-radius:28px;background:var(--green-50);display:grid;place-items:center;color:var(--green-500);margin-bottom:8px}
+.empty .art .ic{width:40px;height:40px}
+.empty h5{font:700 17px/1.3 var(--font-display)}
+.empty p{font-size:13.5px;color:var(--n-600);max-width:260px}
+.skel{background:linear-gradient(90deg,var(--n-100),#F4F6F3,var(--n-100));border-radius:8px}
+.loader-dots{display:flex;gap:8px}
+.loader-dots i{width:10px;height:10px;border-radius:50%;background:var(--green-500)}
+.loader-dots i:nth-child(2){opacity:.6}.loader-dots i:nth-child(3){opacity:.3}
+.spinner{width:28px;height:28px;border-radius:50%;border:3px solid var(--green-100);border-top-color:var(--green-500)}
+.pin{display:flex;flex-direction:column;align-items:center;gap:4px}
+.pin .tag{background:var(--orange-500);color:#fff;font:800 11px/1 var(--font-display);padding:5px 7px;border-radius:7px;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.pin .ph{width:44px;height:44px;border-radius:50%;border:3px solid #fff;overflow:hidden;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.pin .ph img{width:100%;height:100%;object-fit:cover}
+.pin.on .tag{background:var(--green-500)}
+.pin.on .ph{border-color:var(--green-500);width:52px;height:52px}
+.me-dot{width:18px;height:18px;border-radius:50%;background:#1E6FB8;border:3px solid #fff;box-shadow:0 0 0 8px rgba(30,111,184,.18)}
+.tooltip{display:inline-block;background:var(--n-900);color:#fff;font-size:12.5px;padding:8px 12px;border-radius:8px;position:relative}
+
+/* Calendar */
+.cal{background:#fff;border-radius:var(--r-xl);border:1px solid var(--n-100);padding:16px 14px}
+.cal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.cal-h b{font:700 16px/1 var(--font-display)}
+.cal-h .icon-btn{width:30px;height:30px;box-shadow:none;background:var(--n-50)}
+.cal-h .icon-btn.on{background:var(--green-50);color:var(--green-500)}
+.cal-h .icon-btn .ic{width:16px;height:16px}
+.cal-g{display:grid;grid-template-columns:repeat(7,1fr);row-gap:6px;text-align:center}
+.cal-g .wd{font:600 10.5px/1 var(--font-body);letter-spacing:.04em;color:var(--n-600);padding:4px 0 8px}
+.cal-g .d{height:40px;display:grid;place-items:center;font:500 14px/1 var(--font-body);color:var(--n-900)}
+.cal-g .d.off{color:var(--n-300);text-decoration:line-through}
+.cal-g .d.mid{background:var(--green-100);color:var(--green-800);font-weight:600}
+.cal-g .d.s,.cal-g .d.e{position:relative;color:#fff;font-weight:700}
+.cal-g .d.s span,.cal-g .d.e span{width:40px;height:40px;border-radius:50%;background:var(--green-500);display:grid;place-items:center;position:relative;z-index:1}
+.cal-g .d.s{background:linear-gradient(90deg,transparent 50%,var(--green-100) 50%)}
+.cal-g .d.e{background:linear-gradient(90deg,var(--green-100) 50%,transparent 50%)}
+.cal-g .d.today span{border:1.5px solid var(--green-500);border-radius:50%;width:40px;height:40px;display:grid;place-items:center;color:var(--green-600);font-weight:700}
+.cal-legend{display:flex;gap:18px;margin-top:14px;padding-top:12px;border-top:1px solid var(--n-100);font-size:12px;color:var(--n-600)}
+.cal-legend span{display:flex;align-items:center;gap:6px}
+
+/* Phones & browsers (templates) */
+.phone{width:390px;height:844px;border-radius:44px;background:var(--bg-app);overflow:hidden;position:relative;box-shadow:0 0 0 10px #1C2620,0 30px 60px rgba(22,36,26,.28);display:flex;flex-direction:column;flex-shrink:0}
+.statusbar{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 28px 0 32px;font:600 15px/1 var(--font-body);background:#fff;flex-shrink:0}
+.statusbar .sb-r{display:flex;gap:6px;align-items:center}
+.statusbar .sb-r i{display:block;background:var(--n-900);border-radius:2px}
+.phone .scroll{flex:1;overflow:hidden;position:relative}
+.phone .footer-bar{padding:12px 16px 26px;background:#fff;border-top:1px solid var(--n-100);display:flex;gap:12px;flex-shrink:0;align-items:center}
+.browser{width:1280px;border-radius:16px;overflow:hidden;background:var(--bg-app);box-shadow:0 0 0 1px var(--n-200),0 30px 60px rgba(22,36,26,.18)}
+.browser-bar{height:40px;background:#EEF1EC;display:flex;align-items:center;gap:8px;padding:0 16px;border-bottom:1px solid var(--n-200)}
+.browser-bar i{width:12px;height:12px;border-radius:50%;background:#D9DED7}
+.browser-bar .url{margin-left:24px;flex:0 0 420px;height:26px;border-radius:8px;background:#fff;font:400 12px/26px var(--font-mono);color:var(--n-500);padding:0 12px}
+.map{position:relative;background:#E6EEDD;overflow:hidden}
+.map svg.base{position:absolute;inset:0;width:100%;height:100%}
+.map>.pin,.map>.me-dot,.map>.mini-card{position:absolute}
+.screens{display:flex;gap:48px;justify-content:center;padding:40px 0 20px}
+.screen-cap{text-align:center;margin-top:28px;font:600 14px/1 var(--font-body);color:var(--n-700)}
+.screen-cap span{display:block;font:400 12px/1.6 var(--font-mono);color:var(--n-500);margin-top:6px}
+
+/* Doc responsive — permite ler o documento no celular */
+@media (max-width:900px){
+  .doc,.ds-section{width:100%}
+  .ds-section{padding:48px 20px}
+  .sec-head{grid-template-columns:1fr;gap:12px}
+  .g2,.g3,.g4,.type-specimen,.bp-table,.toc{grid-template-columns:1fr}
+  .swatch-row{grid-template-columns:repeat(5,1fr)}
+  .icon-grid{grid-template-columns:repeat(4,1fr)}
+  .elev-wrap{grid-template-columns:repeat(2,1fr)}
+  .btn-matrix{grid-template-columns:repeat(2,1fr)}
+  .cover h1{font-size:44px}
+  .screens{flex-direction:column;align-items:center;overflow-x:auto}
+  .browser{transform:scale(.3);transform-origin:top left;margin-bottom:-600px}
+  .type-table td.sample{width:auto}
+}
+</style>
+</head>
+<body>
+<div class="doc">
+
+<!-- ===================================================================== -->
+<section class="ds-section cover" id="capa" data-name="00 · Capa">
+  {{logo:full-white}}
+  <div class="cover-gear">{{logo:mark-white}}</div>
+  <h1>Design System <span>MaqJá</span> 1.0</h1>
+  <p class="lead">Fundamentos, componentes e padrões da plataforma que conecta quem tem a máquina a quem precisa dela agora. Mobile-first, com adaptação completa para desktop.</p>
+  <div class="cover-meta">
+    <div><b>Mobile</b><span>Primário · 390 × 844</span></div>
+    <div><b>Desktop</b><span>Web app · 1440 / 1280</span></div>
+    <div><b>Inter + Manrope</b><span>Tipografia</span></div>
+    <div><b>4 pt</b><span>Grid de espaçamento</span></div>
+    <div><b>60+</b><span>Componentes e variantes</span></div>
+  </div>
+  <div class="toc">
+    <a href="#marca"><b>01</b>Marca e princípios</a>
+    <a href="#cores"><b>02</b>Cores</a>
+    <a href="#tipografia"><b>03</b>Tipografia</a>
+    <a href="#layout"><b>04</b>Espaço, raio e elevação</a>
+    <a href="#icones"><b>05</b>Iconografia</a>
+    <a href="#grid"><b>06</b>Grid e breakpoints</a>
+    <a href="#botoes"><b>07</b>Botões</a>
+    <a href="#formularios"><b>08</b>Formulários</a>
+    <a href="#tags"><b>09</b>Chips, badges e avatares</a>
+    <a href="#cards"><b>10</b>Cards</a>
+    <a href="#navegacao"><b>11</b>Navegação</a>
+    <a href="#feedback"><b>12</b>Feedback e overlays</a>
+    <a href="#reserva"><b>13</b>Calendário e reserva</a>
+    <a href="#mobile"><b>14</b>Telas mobile</a>
+    <a href="#desktop"><b>15</b>Telas desktop</a>
+    <a href="#motion"><b>16</b>Motion e acessibilidade</a>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section class="ds-section" id="marca" data-name="01 · Marca e princípios">
+  <div class="sec-head">
+    <div class="sec-num">01</div>
+    <div><div class="sec-kicker">Fundamentos</div><h2 class="sec-title">Marca e princípios</h2></div>
+    <p class="sec-desc">O MaqJá fala com produtores rurais e donos de máquinas. A interface precisa ser direta, confiável e legível sob sol forte.</p>
+  </div>
+
+  <div class="g2" style="grid-template-columns:1.3fr 1fr">
+    <div class="panel white" style="display:grid;place-items:center;min-height:300px">{{logo:full}}</div>
+    <div class="g2" style="gap:16px">
+      <div class="panel" style="display:grid;place-items:center;background:var(--green-800);border:none">{{logo:full-white}}</div>
+      <div class="panel white" style="display:grid;place-items:center">{{logo:mark}}</div>
+      <div class="panel" style="display:grid;place-items:center;background:var(--green-500);border:none">{{logo:mark-white}}</div>
+      <div class="panel" style="background:var(--n-50)">
+        <div class="spec-label">Área de respiro</div>
+        <p style="font-size:13px;color:var(--n-600)">Mínimo de ½ da altura do símbolo em todos os lados. Tamanho mínimo: 96 px (lockup) · 24 px (símbolo).</p>
+      </div>
+    </div>
+  </div>
+  <style>.panel .logo-full{width:78%}.panel .logo-full-white{width:80%}.panel .logo-mark,.panel .logo-mark-white{width:56%}</style>
+
+  <h3 class="sub" style="margin-top:56px">Princípios de design</h3>
+  <p class="sub-desc">Toda decisão de componente deve passar por estes quatro filtros.</p>
+  <div class="g4">
+    <div class="panel white"><div class="icon-btn tonal" style="margin-bottom:16px">{{i:zap}}</div><h4 style="font:700 17px/1.3 var(--font-display);margin-bottom:8px">Agora, não depois</h4><p style="font-size:13.5px;color:var(--n-600)">Disponibilidade, distância e preço sempre visíveis. O usuário decide em segundos.</p></div>
+    <div class="panel white"><div class="icon-btn tonal" style="margin-bottom:16px">{{i:shield-check}}</div><h4 style="font:700 17px/1.3 var(--font-display);margin-bottom:8px">Confiança no campo</h4><p style="font-size:13.5px;color:var(--n-600)">Selo de verificado, avaliações e valores claros antes de qualquer pagamento.</p></div>
+    <div class="panel white"><div class="icon-btn tonal" style="margin-bottom:16px">{{i:smartphone}}</div><h4 style="font:700 17px/1.3 var(--font-display);margin-bottom:8px">Uma mão, ao sol</h4><p style="font-size:13.5px;color:var(--n-600)">Alvos de toque ≥ 44 px, ações principais no rodapé e contraste alto.</p></div>
+    <div class="panel white"><div class="icon-btn tonal" style="margin-bottom:16px">{{i:tractor}}</div><h4 style="font:700 17px/1.3 var(--font-display);margin-bottom:8px">A máquina é a estrela</h4><p style="font-size:13.5px;color:var(--n-600)">Fotos reais em destaque; a UI é neutra e verde para não competir com elas.</p></div>
+  </div>
+
+  <h3 class="sub">Voz e tom</h3>
+  <div class="g3">
+    <div class="do"><div class="do-h">{{i:check-circle:16}} Faça</div><p>“6 máquinas perto de você” · “Reserva confirmada!” · “Disponível agora”. Frases curtas, verbo no início, números concretos.</p></div>
+    <div class="dont"><div class="dont-h">{{i:x-circle:16}} Evite</div><p>“Sua solicitação foi processada com sucesso pelo sistema.” Jargão técnico, voz passiva e textos longos.</p></div>
+    <div class="panel" style="padding:20px"><div class="spec-label">Formatos</div><p style="font-size:13.5px;color:var(--n-700);line-height:1.8">Moeda: <b>R$ 1.400</b> · Datas: <b>19 set → 22 set</b><br>Distância: <b>4,2 km</b> · Nota: <b>4,9 (86)</b> · Código: <b>#MJ-78359</b></p></div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section class="ds-section tint" id="cores" data-name="02 · Cores">
+  <div class="sec-head">
+    <div class="sec-num">02</div>
+    <div><div class="sec-kicker">Fundamentos</div><h2 class="sec-title">Cores</h2></div>
+    <p class="sec-desc">Verde agrícola é a cor de ação. Laranja colheita é reservado para preço e disponibilidade — o que o produtor procura primeiro.</p>
+  </div>
+
+  <div class="g4" style="margin-bottom:8px">
+    <div class="big-sw"><div class="chip-c" style="background:var(--green-500)">Verde Agrícola</div><div class="meta"><b>Primária · #2E7D32</b><span class="muted-mono">--green-500</span>Botões, links, seleção, ícones ativos.</div></div>
+    <div class="big-sw"><div class="chip-c" style="background:var(--orange-500)">Laranja Colheita</div><div class="meta"><b>Destaque · #FB8C00</b><span class="muted-mono">--orange-500</span>Preço, “Disponível agora”, pins.</div></div>
+    <div class="big-sw"><div class="chip-c" style="background:var(--lime-500)">Verde Broto</div><div class="meta"><b>Secundária · #93BE37</b><span class="muted-mono">--lime-500</span>Logo, ilustrações, fundos de marca.</div></div>
+    <div class="big-sw"><div class="chip-c" style="background:var(--n-900)">Terra Escura</div><div class="meta"><b>Texto · #16241A</b><span class="muted-mono">--n-900</span>Títulos e corpo de texto.</div></div>
+  </div>
+
+  <div class="scale-name"><h4>Verde Agrícola</h4><span class="muted-mono">--green-{50…900}</span></div>
+  <div class="swatch-row">
+    <div class="sw" style="background:#EEF6EC"><b>50</b><span>#EEF6EC</span></div>
+    <div class="sw" style="background:#D7EBD3"><b>100</b><span>#D7EBD3</span></div>
+    <div class="sw" style="background:#B3D9AC"><b>200</b><span>#B3D9AC</span></div>
+    <div class="sw" style="background:#84C07A"><b>300</b><span>#84C07A</span></div>
+    <div class="sw dark" style="background:#57A44C"><b>400</b><span>#57A44C</span></div>
+    <div class="sw dark key" style="background:#2E7D32"><b>500 ★</b><span>#2E7D32</span></div>
+    <div class="sw dark" style="background:#276B2B"><b>600</b><span>#276B2B</span></div>
+    <div class="sw dark" style="background:#1F5A24"><b>700</b><span>#1F5A24</span></div>
+    <div class="sw dark" style="background:#1B4D22"><b>800</b><span>#1B4D22</span></div>
+    <div class="sw dark" style="background:#12351A"><b>900</b><span>#12351A</span></div>
+  </div>
+  <div class="scale-name"><h4>Laranja Colheita</h4><span class="muted-mono">--orange-{50…800}</span></div>
+  <div class="swatch-row" style="grid-template-columns:repeat(9,1fr)">
+    <div class="sw" style="background:#FFF4E5"><b>50</b><span>#FFF4E5</span></div>
+    <div class="sw" style="background:#FFE3BF"><b>100</b><span>#FFE3BF</span></div>
+    <div class="sw" style="background:#FFCB85"><b>200</b><span>#FFCB85</span></div>
+    <div class="sw" style="background:#FFB04D"><b>300</b><span>#FFB04D</span></div>
+    <div class="sw" style="background:#FD9A1F"><b>400</b><span>#FD9A1F</span></div>
+    <div class="sw dark key" style="background:#FB8C00"><b>500 ★</b><span>#FB8C00</span></div>
+    <div class="sw dark" style="background:#E67A00"><b>600</b><span>#E67A00</span></div>
+    <div class="sw dark" style="background:#C26400"><b>700</b><span>#C26400</span></div>
+    <div class="sw dark" style="background:#8F4A00"><b>800</b><span>#8F4A00</span></div>
+  </div>
+  <div class="scale-name"><h4>Neutros terrosos</h4><span class="muted-mono">--n-{0…900} · levemente tingidos de verde</span></div>
+  <div class="swatch-row" style="grid-template-columns:repeat(12,1fr)">
+    <div class="sw" style="background:#FFFFFF"><b>0</b><span>#FFFFFF</span></div>
+    <div class="sw" style="background:#F8FAF6"><b>25</b><span>#F8FAF6</span></div>
+    <div class="sw" style="background:#F4F6F3"><b>50</b><span>#F4F6F3</span></div>
+    <div class="sw" style="background:#EBEFE9"><b>100</b><span>#EBEFE9</span></div>
+    <div class="sw" style="background:#DDE4DB"><b>200</b><span>#DDE4DB</span></div>
+    <div class="sw" style="background:#C5CFC4"><b>300</b><span>#C5CFC4</span></div>
+    <div class="sw dark" style="background:#9AA79C"><b>400</b><span>#9AA79C</span></div>
+    <div class="sw dark" style="background:#738276"><b>500</b><span>#738276</span></div>
+    <div class="sw dark" style="background:#5B6B5E"><b>600</b><span>#5B6B5E</span></div>
+    <div class="sw dark" style="background:#3D4C40"><b>700</b><span>#3D4C40</span></div>
+    <div class="sw dark" style="background:#26352A"><b>800</b><span>#26352A</span></div>
+    <div class="sw dark" style="background:#16241A"><b>900</b><span>#16241A</span></div>
+  </div>
+
+  <div class="g2" style="margin-top:48px;align-items:start">
+    <div>
+      <h3 class="sub" style="margin-top:0">Semânticas</h3>
+      <p class="sub-desc">Estados do sistema. Sempre acompanhadas de ícone — nunca só a cor.</p>
+      <div class="g2" style="gap:12px">
+        <div class="sem-card"><div class="sem-dot" style="background:var(--success-500)">{{i:check-circle}}</div><div><b style="font-size:14px">Sucesso</b><div class="muted-mono">#2E7D32 · bg #EEF6EC</div></div></div>
+        <div class="sem-card"><div class="sem-dot" style="background:var(--warning-500)">{{i:alert}}</div><div><b style="font-size:14px">Atenção</b><div class="muted-mono">#FB8C00 · bg #FFF4E5</div></div></div>
+        <div class="sem-card"><div class="sem-dot" style="background:var(--danger-500)">{{i:x-circle}}</div><div><b style="font-size:14px">Erro</b><div class="muted-mono">#D32F2F · bg #FDECEC</div></div></div>
+        <div class="sem-card"><div class="sem-dot" style="background:var(--info-500)">{{i:info}}</div><div><b style="font-size:14px">Informação</b><div class="muted-mono">#1E6FB8 · bg #E8F1FA</div></div></div>
+      </div>
+      <h3 class="sub">Categorias de máquina</h3>
+      <p class="sub-desc">Usadas em placeholders sem foto, ícones de categoria e gráficos.</p>
+      <div class="g4" style="gap:12px">
+        <div class="sem-card" style="flex-direction:column;align-items:flex-start"><div class="sem-dot" style="background:var(--cat-trator)">{{i:tractor}}</div><b style="font-size:13.5px">Trator</b><span class="muted-mono">#2E7D32</span></div>
+        <div class="sem-card" style="flex-direction:column;align-items:flex-start"><div class="sem-dot" style="background:var(--cat-pulverizador)">{{i:sprayer}}</div><b style="font-size:13.5px">Pulverizador</b><span class="muted-mono">#0E7C7B</span></div>
+        <div class="sem-card" style="flex-direction:column;align-items:flex-start"><div class="sem-dot" style="background:var(--cat-implemento)">{{i:implement}}</div><b style="font-size:13.5px">Implemento</b><span class="muted-mono">#8D6E3A</span></div>
+        <div class="sem-card" style="flex-direction:column;align-items:flex-start"><div class="sem-dot" style="background:var(--cat-colheitadeira)">{{i:harvester}}</div><b style="font-size:13.5px">Colheitadeira</b><span class="muted-mono">#A65F1E</span></div>
+      </div>
+    </div>
+    <div>
+      <h3 class="sub" style="margin-top:0">Tokens semânticos (aliases)</h3>
+      <p class="sub-desc">Componentes consomem aliases, nunca a escala crua. Isso permite tema escuro no futuro.</p>
+      <table class="alias-table">
+        <tr><th>Token</th><th>Valor</th><th>Contraste</th></tr>
+        <tr><td><span class="tag-mono">text/primary</span></td><td><span class="mini-sw" style="background:#16241A"></span>n-900</td><td><span class="contrast ok">16,2 : 1 AAA</span></td></tr>
+        <tr><td><span class="tag-mono">text/secondary</span></td><td><span class="mini-sw" style="background:#5B6B5E"></span>n-600</td><td><span class="contrast ok">5,6 : 1 AA</span></td></tr>
+        <tr><td><span class="tag-mono">text/brand</span></td><td><span class="mini-sw" style="background:#2E7D32"></span>green-500</td><td><span class="contrast ok">5,1 : 1 AA</span></td></tr>
+        <tr><td><span class="tag-mono">text/accent</span></td><td><span class="mini-sw" style="background:#C26400"></span>orange-700</td><td><span class="contrast ok">4,6 : 1 AA</span></td></tr>
+        <tr><td><span class="tag-mono">text/price</span></td><td><span class="mini-sw" style="background:#FB8C00"></span>orange-500</td><td><span class="contrast lg">2,4 : 1 só ≥ 18 px bold*</span></td></tr>
+        <tr><td><span class="tag-mono">bg/app</span></td><td><span class="mini-sw" style="background:#F4F6F3"></span>n-50</td><td>—</td></tr>
+        <tr><td><span class="tag-mono">bg/surface</span></td><td><span class="mini-sw" style="background:#FFFFFF"></span>n-0</td><td>—</td></tr>
+        <tr><td><span class="tag-mono">bg/brand-subtle</span></td><td><span class="mini-sw" style="background:#EEF6EC"></span>green-50</td><td>—</td></tr>
+        <tr><td><span class="tag-mono">bg/accent-subtle</span></td><td><span class="mini-sw" style="background:#FFF4E5"></span>orange-50</td><td>—</td></tr>
+        <tr><td><span class="tag-mono">border/default</span></td><td><span class="mini-sw" style="background:rgba(46,125,50,.14)"></span>green-500 · 14%</td><td>—</td></tr>
+      </table>
+      <p style="font-size:12px;color:var(--n-500);margin-top:10px">* O preço em laranja é decorativo e sempre vem acompanhado do valor legível no resumo. Para texto pequeno em laranja use <b>orange-700</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section class="ds-section" id="tipografia" data-name="03 · Tipografia">
+  <div class="sec-head">
+    <div class="sec-num">03</div>
+    <div><div class="sec-kicker">Fundamentos</div><h2 class="sec-title">Tipografia</h2></div>
+    <p class="sec-desc">Manrope dá personalidade a títulos e preços; Inter garante leitura em textos de interface. A escala cresce ~1,25× do mobile para o desktop.</p>
+  </div>
+  <div class="type-specimen">
+    <div class="font-card"><div class="spec-label">Display · títulos e preços</div><div style="font:800 28px/1 var(--font-display)">Manrope</div><div class="aa" style="font-family:var(--font-display);font-weight:800">Aa</div><div class="chars" style="font-family:var(--font-display);font-weight:600">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz · 0123456789 R$ → ·</div><div class="row" style="margin-top:16px"><span class="tag-mono">600 SemiBold</span><span class="tag-mono">700 Bold</span><span class="tag-mono">800 ExtraBold</span></div></div>
+    <div class="font-card"><div class="spec-label">Texto · interface e conteúdo</div><div style="font:600 28px/1 var(--font-body)">Inter</div><div class="aa" style="font-family:var(--font-body);font-weight:600">Aa</div><div class="chars">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz · 0123456789 R$ → ·</div><div class="row" style="margin-top:16px"><span class="tag-mono">400 Regular</span><span class="tag-mono">500 Medium</span><span class="tag-mono">600 SemiBold</span><span class="tag-mono">700 Bold</span></div></div>
+  </div>
+
+  <table class="type-table">
+    <tr><th>Estilo</th><th>Exemplo</th><th><span class="platform m">{{i:smartphone:12}} Mobile</span></th><th><span class="platform d">{{i:grid:12}} Desktop</span></th><th>Uso</th></tr>
+    <tr><td><span class="tag-mono">display</span></td><td class="sample"><div style="font:800 34px/1.1 var(--font-display);letter-spacing:-.02em">Reserva confirmada!</div></td><td class="muted-mono">Manrope 800<br>28 / 34 · −2%</td><td class="muted-mono">Manrope 800<br>40 / 48 · −2%</td><td style="font-size:13px;color:var(--n-600)">Telas de sucesso, hero</td></tr>
+    <tr><td><span class="tag-mono">h1</span></td><td class="sample"><div style="font:700 26px/1.2 var(--font-display);letter-spacing:-.01em">John Deere 5078E</div></td><td class="muted-mono">Manrope 700<br>24 / 30</td><td class="muted-mono">Manrope 700<br>32 / 40</td><td style="font-size:13px;color:var(--n-600)">Título da máquina</td></tr>
+    <tr><td><span class="tag-mono">h2</span></td><td class="sample"><div style="font:700 21px/1.3 var(--font-display)">Bem-vindo de volta</div></td><td class="muted-mono">Manrope 700<br>20 / 26</td><td class="muted-mono">Manrope 700<br>24 / 32</td><td style="font-size:13px;color:var(--n-600)">Títulos de página</td></tr>
+    <tr><td><span class="tag-mono">h3</span></td><td class="sample"><div style="font:700 17px/1.4 var(--font-display)">Informações da máquina</div></td><td class="muted-mono">Manrope 700<br>17 / 24</td><td class="muted-mono">Manrope 700<br>20 / 28</td><td style="font-size:13px;color:var(--n-600)">Seções, header</td></tr>
+    <tr><td><span class="tag-mono">title</span></td><td class="sample"><div style="font:600 16px/1.4 var(--font-body)">New Holland TT4.75</div></td><td class="muted-mono">Inter 600<br>15.5 / 20</td><td class="muted-mono">Inter 600<br>16 / 24</td><td style="font-size:13px;color:var(--n-600)">Título de card, item</td></tr>
+    <tr><td><span class="tag-mono">body-lg</span></td><td class="sample"><div style="font:400 16px/1.5 var(--font-body)">Conectando quem tem a máquina a quem precisa.</div></td><td class="muted-mono">Inter 400<br>16 / 24</td><td class="muted-mono">Inter 400<br>17 / 28</td><td style="font-size:13px;color:var(--n-600)">Introduções</td></tr>
+    <tr><td><span class="tag-mono">body</span></td><td class="sample"><div style="font:400 15px/1.5 var(--font-body)">O proprietário já foi avisado e vai confirmar.</div></td><td class="muted-mono">Inter 400<br>15 / 22</td><td class="muted-mono">Inter 400<br>15 / 24</td><td style="font-size:13px;color:var(--n-600)">Texto padrão</td></tr>
+    <tr><td><span class="tag-mono">body-sm</span></td><td class="sample"><div style="font:400 13px/1.45 var(--font-body);color:var(--n-600)">Pátio AgroVale — BR-407, km 12, Petrolina/PE</div></td><td class="muted-mono">Inter 400<br>13 / 18</td><td class="muted-mono">Inter 400<br>14 / 20</td><td style="font-size:13px;color:var(--n-600)">Metadados, descrições</td></tr>
+    <tr><td><span class="tag-mono">label</span></td><td class="sample"><div style="font:600 14px/1 var(--font-body)">Ver detalhes</div></td><td class="muted-mono">Inter 600<br>15 / 15</td><td class="muted-mono">Inter 600<br>14 / 14</td><td style="font-size:13px;color:var(--n-600)">Botões, chips, tabs</td></tr>
+    <tr><td><span class="tag-mono">caption</span></td><td class="sample"><div style="font:500 12px/1.3 var(--font-body);color:var(--n-600)">4,2 km · 4,9 (86)</div></td><td class="muted-mono">Inter 500<br>12 / 16</td><td class="muted-mono">Inter 500<br>12 / 16</td><td style="font-size:13px;color:var(--n-600)">Legendas, badges</td></tr>
+    <tr><td><span class="tag-mono">overline</span></td><td class="sample"><div style="font:600 11px/1 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--n-700)">E-mail ou telefone</div></td><td class="muted-mono">Inter 600 · CAPS<br>11 / 14 · +8%</td><td class="muted-mono">Inter 600 · CAPS<br>11 / 14 · +8%</td><td style="font-size:13px;color:var(--n-600)">Labels de campo, grupos</td></tr>
+    <tr><td><span class="tag-mono">price-lg</span></td><td class="sample"><div class="price xl">R$ 1.400</div></td><td class="muted-mono">Manrope 800<br>26 / 30</td><td class="muted-mono">Manrope 800<br>34 / 40</td><td style="font-size:13px;color:var(--n-600)">Total, diária em destaque</td></tr>
+    <tr><td><span class="tag-mono">price</span></td><td class="sample"><div class="price">R$ 350 <small>/ diária</small></div></td><td class="muted-mono">Manrope 800<br>17 / 20</td><td class="muted-mono">Manrope 800<br>18 / 24</td><td style="font-size:13px;color:var(--n-600)">Preço em cards</td></tr>
+  </table>
+</section>
+
+<!-- ===================================================================== -->
+<section class="ds-section tint" id="layout" data-name="04 · Espaço, raio e elevação">
+  <div class="sec-head">
+    <div class="sec-num">04</div>
+    <div><div class="sec-kicker">Fundamentos</div><h2 class="sec-title">Espaço, raio e elevação</h2></div>
+    <p class="sec-desc">Grid de 4 pt. Raios generosos e sombras suaves deixam a UI amigável e tátil, sem perder a sobriedade.</p>
+  </div>
+  <div class="g2" style="align-items:start;gap:56px">
+    <div>
+      <h3 class="sub" style="margin-top:0">Espaçamento</h3>
+      <p class="sub-desc">Use sempre múltiplos de 4. Padding de tela: 16 (mobile) · 32 (desktop).</p>
+      <div class="space-row"><span class="tk tag-mono">sp-1</span><span class="px">4</span><div class="bar" style="width:4px"></div><span class="use">Ícone ↔ texto em badges</span></div>
+      <div class="space-row"><span class="tk tag-mono">sp-2</span><span class="px">8</span><div class="bar" style="width:8px"></div><span class="use">Gap entre chips e badges</span></div>
+      <div class="space-row"><span class="tk tag-mono">sp-3</span><span class="px">12</span><div class="bar" style="width:12px"></div><span class="use">Gap entre cards na lista, padding de card compacto</span></div>
+      <div class="space-row"><span class="tk tag-mono">sp-4</span><span class="px">16</span><div class="bar" style="width:16px"></div><span class="use">Margem lateral mobile, padding de card</span></div>
+      <div class="space-row"><span class="tk tag-mono">sp-5</span><span class="px">20</span><div class="bar" style="width:20px"></div><span class="use">Padding de painel</span></div>
+      <div class="space-row"><span class="tk tag-mono">sp-6</span><span class="px">24</span><div class="bar" style="width:24px"></div><span class="use">Gutter desktop, entre seções mobile</span></div>
+      <div class="space-row"><span class="tk tag-mono">sp-8</span><span class="px">32</span><div class="bar" style="width:32px"></div><span class="use">Margem lateral desktop</span></div>
+      <div class="space-row"><span class="tk tag-mono">sp-10</span><span class="px">40</span><div class="bar" style="width:40px"></div><span class="use">Entre seções desktop</span></div>
+      <div class="space-row"><span class="tk tag-mono">sp-12</span><span class="px">48</span><div class="bar" style="width:48px"></div><span class="use">Respiro de blocos grandes</span></div>
+      <div class="space-row"><span class="tk tag-mono">sp-16</span><span class="px">64</span><div class="bar" style="width:64px"></div><span class="use">Hero, telas de estado</span></div>
+    </div>
+    <div>
+      <h3 class="sub" style="margin-top:0">Raios</h3>
+      <p class="sub-desc">Ações são pílulas; superfícies são retângulos arredondados.</p>
+      <div class="g4" style="gap:14px">
+        <div><div class="radius-box" style="border-radius:6px">6</div><p class="muted-mono" style="margin-top:8px">r-xs · badge</p></div>
+        <div><div class="radius-box" style="border-radius:8px">8</div><p class="muted-mono" style="margin-top:8px">r-sm · tooltip</p></div>
+        <div><div class="radius-box" style="border-radius:12px">12</div><p class="muted-mono" style="margin-top:8px">r-md · input, foto</p></div>
+        <div><div class="radius-box" style="border-radius:14px">14</div><p class="muted-mono" style="margin-top:8px">r-lg · tile, lista</p></div>
+        <div><div class="radius-box" style="border-radius:18px">18</div><p class="muted-mono" style="margin-top:8px">r-xl · card</p></div>
+        <div><div class="radius-box" style="border-radius:24px">24</div><p class="muted-mono" style="margin-top:8px">r-2xl · sheet, modal</p></div>
+        <div><div class="radius-box" style="border-radius:36px">36</div><p class="muted-mono" style="margin-top:8px">r-3xl · device</p></div>
+        <div><div class="radius-box" style="border-radius:999px">full</div><p class="muted-mono" style="margin-top:8px">r-full · botão, chip</p></div>
+      </div>
+    </div>
+  </div>
+  <h3 class="sub">Elevação</h3>
+  <p class="sub-desc">Sombras tingidas com o tom de texto (#16241A), nunca preto puro.</p>
+  <div class="elev-wrap">
+    <div class="elev-box" style="box-shadow:none;border:1px solid var(--n-200)"><span class="tag-mono" style="align-self:flex-start">sh-0</span><span style="font-size:12.5px;color:var(--n-600)">Flat + borda · listas</span></div>
+    <div class="elev-box" style="box-shadow:var(--sh-1)"><span class="tag-mono" style="align-self:flex-start">sh-1</span><span style="font-size:12.5px;color:var(--n-600)">Segmented, inputs</span></div>
+    <div class="elev-box" style="box-shadow:var(--sh-2)"><span class="tag-mono" style="align-self:flex-start">sh-2</span><span style="font-size:12.5px;color:var(--n-600)">Cards</span></div>
+    <div class="elev-box" style="box-shadow:var(--sh-3)"><span class="tag-mono" style="align-self:flex-start">sh-3</span><span style="font-size:12.5px;color:var(--n-600)">Flutuantes, busca no mapa</span></div>
+    <div class="elev-box" style="box-shadow:var(--sh-4)"><span class="tag-mono" style="align-self:flex-start">sh-4</span><span style="font-size:12.5px;color:var(--n-600)">Bottom sheet</span></div>
+    <div class="elev-box" style="box-shadow:var(--sh-5)"><span class="tag-mono" style="align-self:flex-start">sh-5</span><span style="font-size:12.5px;color:var(--n-600)">Modal desktop</span></div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section class="ds-section" id="icones" data-name="05 · Iconografia">
+  <div class="sec-head">
+    <div class="sec-num">05</div>
+    <div><div class="sec-kicker">Fundamentos</div><h2 class="sec-title">Iconografia</h2></div>
+    <p class="sec-desc">Base Lucide (traço 2 px, cantos arredondados, grid 24). Ícones de maquinário desenhados sob medida com traço 1,75.</p>
+  </div>
+  <h3 class="sub">Maquinário (exclusivos MaqJá)</h3>
+  <div class="icon-grid" style="grid-template-columns:repeat(4,1fr);max-width:560px;margin-bottom:40px">
+    <div class="icon-cell cat">{{i:tractor}}<span>tractor</span></div>
+    <div class="icon-cell cat">{{i:sprayer}}<span>sprayer</span></div>
+    <div class="icon-cell cat">{{i:implement}}<span>implement</span></div>
+    <div class="icon-cell cat">{{i:harvester}}<span>harvester</span></div>
+  </div>
+  <h3 class="sub">Interface</h3>
+  <div class="icon-grid">
+    <div class="icon-cell">{{i:home}}<span>home</span></div>
+    <div class="icon-cell">{{i:search}}<span>search</span></div>
+    <div class="icon-cell">{{i:scan}}<span>scan</span></div>
+    <div class="icon-cell">{{i:calendar-check}}<span>calendar-check</span></div>
+    <div class="icon-cell">{{i:user}}<span>user</span></div>
+    <div class="icon-cell">{{i:bell}}<span>bell</span></div>
+    <div class="icon-cell">{{i:sliders}}<span>sliders</span></div>
+    <div class="icon-cell">{{i:map-pin}}<span>map-pin</span></div>
+    <div class="icon-cell">{{i:star}}<span>star</span></div>
+    <div class="icon-cell">{{i:zap}}<span>zap</span></div>
+    <div class="icon-cell">{{i:clock}}<span>clock</span></div>
+    <div class="icon-cell">{{i:heart}}<span>heart</span></div>
+    <div class="icon-cell">{{i:arrow-left}}<span>arrow-left</span></div>
+    <div class="icon-cell">{{i:chevron-right}}<span>chevron-right</span></div>
+    <div class="icon-cell">{{i:x}}<span>x</span></div>
+    <div class="icon-cell">{{i:check}}<span>check</span></div>
+    <div class="icon-cell">{{i:eye}}<span>eye</span></div>
+    <div class="icon-cell">{{i:lock}}<span>lock</span></div>
+    <div class="icon-cell">{{i:at-sign}}<span>at-sign</span></div>
+    <div class="icon-cell">{{i:mail}}<span>mail</span></div>
+    <div class="icon-cell">{{i:smartphone}}<span>smartphone</span></div>
+    <div class="icon-cell">{{i:truck}}<span>truck</span></div>
+    <div class="icon-cell">{{i:message}}<span>message</span></div>
+    <div class="icon-cell">{{i:navigation}}<span>navigation</span></div>
+    <div class="icon-cell">{{i:wrench}}<span>wrench</span></div>
+    <div class="icon-cell">{{i:credit-card}}<span>credit-card</span></div>
+    <div class="icon-cell">{{i:qr}}<span>qr</span></div>
+    <div class="icon-cell">{{i:settings}}<span>settings</span></div>
+    <div class="icon-cell">{{i:help}}<span>help</span></div>
+    <div class="icon-cell">{{i:shield-check}}<span>shield-check</span></div>
+    <div class="icon-cell">{{i:pencil}}<span>pencil</span></div>
+    <div class="icon-cell">{{i:info}}<span>info</span></div>
+    <div class="icon-cell">{{i:locate}}<span>locate</span></div>
+    <div class="icon-cell">{{i:share}}<span>share</span></div>
+    <div class="icon-cell">{{i:alert}}<span>alert</span></div>
+    <div class="icon-cell">{{i:map}}<span>map</span></div>
+    <div class="icon-cell">{{i:list}}<span>list</span></div>
+    <div class="icon-cell">{{i:grid}}<span>grid</span></div>
+    <div class="icon-cell">{{i:log-out}}<span>log-out</span></div>
+    <div class="icon-cell">{{i:fuel}}<span>fuel</span></div>
+  </div>
+  <div class="g3" style="margin-top:40px">
+    <div class="panel"><div class="spec-label">Tamanhos</div><div class="row" style="gap:28px;align-items:flex-end;color:var(--n-800)"><div class="col" style="align-items:center">{{i:tractor:16}}<span class="muted-mono">16</span></div><div class="col" style="align-items:center">{{i:tractor:20}}<span class="muted-mono">20 ★</span></div><div class="col" style="align-items:center">{{i:tractor:24}}<span class="muted-mono">24</span></div><div class="col" style="align-items:center">{{i:tractor:32}}<span class="muted-mono">32</span></div></div></div>
+    <div class="do"><div class="do-h">{{i:check-circle:16}} Faça</div><p>Ícone ativo em verde-500; inativo em n-600. Sempre com rótulo na navegação inferior.</p></div>
+    <div class="dont"><div class="dont-h">{{i:x-circle:16}} Evite</div><p>Ícones preenchidos misturados a contornos, ou ícones sozinhos para ações destrutivas.</p></div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section class="ds-section tint" id="grid" data-name="06 · Grid e breakpoints">
+  <div class="sec-head">
+    <div class="sec-num">06</div>
+    <div><div class="sec-kicker">Fundamentos</div><h2 class="sec-title">Grid e breakpoints</h2></div>
+    <p class="sec-desc">Mobile-first: desenhe em 390 px e expanda. No desktop o conteúdo centraliza em 1280 px e o mapa vira painel lateral.</p>
+  </div>
+  <div class="bp-table">
+    <div class="bp"><span class="platform m">{{i:smartphone:12}} Mobile</span><h5 style="margin-top:14px">Compact</h5><div class="range">0 – 599 px · base 390</div><div class="bp-cols"><i></i><i></i><i></i><i></i></div><dl><dt>Colunas</dt><dd>4</dd><dt>Margem</dt><dd>16</dd><dt>Gutter</dt><dd>12</dd><dt>Navegação</dt><dd>Bottom nav</dd></dl></div>
+    <div class="bp"><span class="platform m">{{i:smartphone:12}} Tablet</span><h5 style="margin-top:14px">Medium</h5><div class="range">600 – 1023 px</div><div class="bp-cols"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><dl><dt>Colunas</dt><dd>8</dd><dt>Margem</dt><dd>24</dd><dt>Gutter</dt><dd>16</dd><dt>Navegação</dt><dd>Bottom nav</dd></dl></div>
+    <div class="bp"><span class="platform d">{{i:grid:12}} Desktop</span><h5 style="margin-top:14px">Expanded</h5><div class="range">1024 – 1439 px</div><div class="bp-cols"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><dl><dt>Colunas</dt><dd>12</dd><dt>Margem</dt><dd>32</dd><dt>Gutter</dt><dd>24</dd><dt>Navegação</dt><dd>Top bar</dd></dl></div>
+    <div class="bp"><span class="platform d">{{i:grid:12}} Wide</span><h5 style="margin-top:14px">Large</h5><div class="range">≥ 1440 px</div><div class="bp-cols"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><dl><dt>Colunas</dt><dd>12</dd><dt>Container</dt><dd>1280 máx.</dd><dt>Gutter</dt><dd>24</dd><dt>Navegação</dt><dd>Top bar + sidebar</dd></dl></div>
+  </div>
+  <h3 class="sub">Como os componentes se adaptam</h3>
+  <table class="alias-table" style="margin-top:16px">
+    <tr><th>Componente</th><th><span class="platform m">Mobile</span></th><th><span class="platform d">Desktop</span></th></tr>
+    <tr><td><b>Navegação</b></td><td>Bottom nav 5 itens + FAB QR Code central</td><td>Top bar com busca central; QR Code vira “Escanear” no menu</td></tr>
+    <tr><td><b>Mapa + lista</b></td><td>Mapa em tela cheia, lista em carrossel ou bottom sheet</td><td>Split: lista em grid 2 col (7/12) + mapa fixo (5/12)</td></tr>
+    <tr><td><b>Card de máquina</b></td><td>Horizontal (foto 96 px à esquerda)</td><td>Vertical (foto 16:10 no topo)</td></tr>
+    <tr><td><b>Ação principal</b></td><td>Barra fixa no rodapé, botões 52 px largura total</td><td>Card de reserva sticky na coluna direita, botões 48 px</td></tr>
+    <tr><td><b>Filtros</b></td><td>Chips roláveis + sheet de filtros</td><td>Chips em linha + painel de filtros expansível</td></tr>
+    <tr><td><b>Diálogos</b></td><td>Bottom sheet (raio 24 só no topo)</td><td>Modal central 440–560 px</td></tr>
+    <tr><td><b>Inputs</b></td><td>Altura 52</td><td>Altura 48</td></tr>
+  </table>
+</section>
+
+<!-- ===================================================================== -->
+<section class="ds-section" id="botoes" data-name="07 · Botões">
+  <div class="sec-head">
+    <div class="sec-num">07</div>
+    <div><div class="sec-kicker">Componentes</div><h2 class="sec-title">Botões</h2></div>
+    <p class="sec-desc">Formato pílula. Uma única ação primária por tela; a secundária é contorno verde (ex.: “Ver detalhes” + “Reservar”).</p>
+  </div>
+  <div class="btn-matrix">
+    <span></span><span class="h">Default</span><span class="h">Hover</span><span class="h">Pressed</span><span class="h">Focus</span><span class="h">Disabled</span>
+    <span class="rl">Primary<small>CTA principal</small></span>
+    <span><span class="btn btn-primary">Reservar</span></span><span><span class="btn btn-primary is-hover">Reservar</span></span><span><span class="btn btn-primary is-pressed">Reservar</span></span><span><span class="btn btn-primary is-focus">Reservar</span></span><span><span class="btn btn-primary is-disabled">Reservar</span></span>
+    <span class="rl">Secondary<small>Ação alternativa</small></span>
+    <span><span class="btn btn-secondary">Ver detalhes</span></span><span><span class="btn btn-secondary is-hover">Ver detalhes</span></span><span><span class="btn btn-secondary is-pressed">Ver detalhes</span></span><span><span class="btn btn-secondary is-focus">Ver detalhes</span></span><span><span class="btn btn-secondary is-disabled">Ver detalhes</span></span>
+    <span class="rl">Tonal<small>Ação de apoio</small></span>
+    <span><span class="btn btn-tonal">{{i:message}} Conversar</span></span><span><span class="btn btn-tonal is-hover">{{i:message}} Conversar</span></span><span><span class="btn btn-tonal is-pressed">{{i:message}} Conversar</span></span><span><span class="btn btn-tonal is-focus">{{i:message}} Conversar</span></span><span><span class="btn btn-tonal is-disabled">{{i:message}} Conversar</span></span>
+    <span class="rl">Accent<small>Promo / pegar agora</small></span>
+    <span><span class="btn btn-accent">{{i:zap}} Pegar agora</span></span><span><span class="btn btn-accent is-hover">{{i:zap}} Pegar agora</span></span><span><span class="btn btn-accent is-pressed">{{i:zap}} Pegar agora</span></span><span><span class="btn btn-accent is-focus">{{i:zap}} Pegar agora</span></span><span><span class="btn btn-accent is-disabled">{{i:zap}} Pegar agora</span></span>
+    <span class="rl">Ghost<small>Links, “Ver lista”</small></span>
+    <span><span class="btn btn-ghost">Ver lista</span></span><span><span class="btn btn-ghost is-hover">Ver lista</span></span><span><span class="btn btn-ghost is-pressed">Ver lista</span></span><span><span class="btn btn-ghost is-focus">Ver lista</span></span><span><span class="btn btn-ghost is-disabled">Ver lista</span></span>
+    <span class="rl">Danger<small>Cancelar reserva</small></span>
+    <span><span class="btn btn-danger">Cancelar</span></span><span><span class="btn btn-danger is-hover">Cancelar</span></span><span><span class="btn btn-danger is-pressed">Cancelar</span></span><span><span class="btn btn-danger is-focus">Cancelar</span></span><span><span class="btn btn-danger is-disabled">Cancelar</span></span>
+  </div>
+
+  <div class="g2" style="margin-top:56px;align-items:start">
+    <div>
+      <h3 class="sub" style="margin-top:0">Tamanhos</h3>
+      <p class="sub-desc">lg é o padrão no mobile (barra de rodapé); md é o padrão no desktop.</p>
+      <div class="panel col" style="gap:20px">
+        <div class="row"><span class="btn btn-primary btn-lg">Continuar · 4 diárias</span><span class="muted-mono">lg · 52 px · 16/600 · <b>mobile</b></span></div>
+        <div class="row"><span class="btn btn-primary">Confirmar pagamento</span><span class="muted-mono">md · 44 px · 15/600 · <b>desktop</b></span></div>
+        <div class="row"><span class="btn btn-primary btn-sm">Ver reserva</span><span class="btn btn-secondary btn-sm">Conversar</span><span class="muted-mono">sm · 36 px · 13/600 · cards</span></div>
+      </div>
+    </div>
+    <div>
+      <h3 class="sub" style="margin-top:0">Botões de ícone e FAB</h3>
+      <p class="sub-desc">Mínimo 40 px de alvo; FAB QR Code só existe na bottom nav.</p>
+      <div class="panel row" style="gap:20px;align-items:center">
+        <div class="col" style="align-items:center"><span class="icon-btn">{{i:arrow-left}}</span><span class="muted-mono">elevated</span></div>
+        <div class="col" style="align-items:center"><span class="icon-btn glass">{{i:heart}}</span><span class="muted-mono">glass</span></div>
+        <div class="col" style="align-items:center"><span class="icon-btn tonal">{{i:pencil}}</span><span class="muted-mono">tonal</span></div>
+        <div class="col" style="align-items:center"><span class="icon-btn solid">{{i:sliders}}</span><span class="muted-mono">solid</span></div>
+        <div class="col" style="align-items:center"><span class="icon-btn flat">{{i:bell}}</span><span class="muted-mono">flat</span></div>
+        <div class="col" style="align-items:center"><span class="icon-btn sm">{{i:x}}</span><span class="muted-mono">sm 32</span></div>
+        <div class="col" style="align-items:center;margin-left:12px"><span class="fab">{{i:scan}}</span><span class="muted-mono">FAB 56</span></div>
+      </div>
+      <h3 class="sub">Rodapé de ação (mobile)</h3>
+      <div class="panel" style="padding:0;overflow:hidden;max-width:390px">
+        <div style="padding:12px 16px;background:#fff;display:flex;gap:12px"><span class="btn btn-secondary btn-lg" style="flex:1">Pegar agora</span><span class="btn btn-primary btn-lg" style="flex:1">Reservar</span></div>
+        <div style="padding:12px 16px;background:#fff;display:flex;gap:12px;align-items:center;border-top:1px solid var(--n-100)"><div><div style="font-size:11px;color:var(--n-600)">Total</div><div class="price">R$ 1.400</div></div><span class="btn btn-primary btn-lg" style="flex:1">Confirmar pagamento</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section class="ds-section tint" id="formularios" data-name="08 · Formulários">
+  <div class="sec-head">
+    <div class="sec-num">08</div>
+    <div><div class="sec-kicker">Componentes</div><h2 class="sec-title">Formulários</h2></div>
+    <p class="sec-desc">Label em overline acima do campo, ícone à esquerda. Foco com anel verde de 3 px; erro sempre com mensagem.</p>
+  </div>
+  <div class="g3">
+    <div class="field"><span class="field-label">E-mail ou telefone</span><div class="control">{{i:at-sign:18}}<span class="val">seu@email.com</span></div><span class="helper">Default · placeholder n-400</span></div>
+    <div class="field"><span class="field-label">E-mail ou telefone</span><div class="control is-focus">{{i:at-sign:18}}<span class="val filled" style="flex:none">produtor@agro</span><span class="caret" style="margin-left:-6px"></span><span style="flex:1"></span></div><span class="helper">Focus · borda green-500 + ring</span></div>
+    <div class="field"><span class="field-label">E-mail ou telefone</span><div class="control">{{i:at-sign:18}}<span class="val filled">produtor@agrovale.com</span></div><span class="helper">Preenchido</span></div>
+    <div class="field"><span class="field-label">Senha</span><div class="control is-error">{{i:lock:18}}<span class="val filled">••••••</span>{{i:eye:18}}</div><span class="helper err">{{i:alert}} Senha incorreta. Tente novamente.</span></div>
+    <div class="field"><span class="field-label">CPF / CNPJ</span><div class="control is-disabled">{{i:id-card:18}}<span class="val">123.456.789-00</span>{{i:lock:16}}</div><span class="helper">Disabled · bg n-100</span></div>
+    <div class="field"><span class="field-label">Endereço da propriedade</span><div class="control is-success">{{i:map-pin:18}}<span class="val filled">Sítio Nova Esperança</span><span style="color:var(--green-500)">{{i:check-circle:18}}</span></div><span class="helper" style="color:var(--green-600)">Endereço validado</span></div>
+  </div>
+
+  <div class="g2" style="margin-top:48px;align-items:start">
+    <div>
+      <h3 class="sub" style="margin-top:0">Busca</h3>
+      <p class="sub-desc">Flutuante sobre o mapa (sh-3) ou plana dentro de páginas.</p>
+      <div class="col" style="gap:16px">
+        <div class="search">{{i:search}}<span class="val">O que você precisa hoje?</span><span class="icon-btn solid">{{i:sliders}}</span></div>
+        <div class="search flat" style="padding-left:16px">{{i:search:18}}<span class="val">Buscar trator, máquina ou serviço</span></div>
+      </div>
+      <h3 class="sub">Período</h3>
+      <div class="row" style="gap:12px;flex-wrap:nowrap"><div class="date-box"><small>Início</small><b class="ph">Selecione</b></div><div class="date-box is-active"><small>Devolução</small><b>22 set</b></div></div>
+      <h3 class="sub">Seleção</h3>
+      <div class="panel white col" style="gap:16px">
+        <div class="row" style="gap:32px">
+          <span class="ctrl-line"><span class="radio on"></span>PIX</span>
+          <span class="ctrl-line"><span class="radio"></span>Cartão</span>
+          <span class="ctrl-line"><span class="check on">{{i:check}}</span>Faz entrega</span>
+          <span class="ctrl-line"><span class="check"></span>Com operador</span>
+        </div>
+        <div class="row" style="gap:32px">
+          <span class="ctrl-line"><span class="toggle on"></span>Notificações</span>
+          <span class="ctrl-line"><span class="toggle"></span>Modo escuro</span>
+          <span class="stepper"><span class="icon-btn">{{i:minus}}</span><b>4</b><span class="icon-btn">{{i:plus}}</span></span>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h3 class="sub" style="margin-top:0">Card de opção (radio card)</h3>
+      <p class="sub-desc">Para escolhas com descrição: recebimento, plano, endereço.</p>
+      <div class="col" style="gap:12px">
+        <div class="opt on"><div class="opt-ic">{{i:map-pin}}</div><div class="body"><h6>Retirar no local</h6><p>Pátio AgroVale — BR-407, km 12, Petrolina/PE</p><span class="badge b-success">{{i:check}} Sem custo de entrega</span></div><span class="radio on"></span></div>
+        <div class="opt"><div class="opt-ic">{{i:truck}}</div><div class="body"><h6>Receber na propriedade</h6><p>Sítio Nova Esperança — Zona Rural, Petrolina/PE</p><span class="badge b-avail">Frete R$ 27,30</span></div><span class="radio"></span></div>
+      </div>
+      <h3 class="sub">Forma de pagamento</h3>
+      <div class="col" style="gap:12px">
+        <div class="pay on"><span class="pi">{{i:qr}}</span><div><h6>PIX</h6><p>Aprovação imediata</p></div><span class="radio on"></span></div>
+        <div class="pay"><span class="pi">{{i:credit-card}}</span><div><h6>Cartão de crédito</h6><p>Até 3× sem juros</p></div><span class="radio"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section class="ds-section" id="tags" data-name="09 · Chips, badges e avatares">
+  <div class="sec-head">
+    <div class="sec-num">09</div>
+    <div><div class="sec-kicker">Componentes</div><h2 class="sec-title">Chips, badges e avatares</h2></div>
+    <p class="sec-desc">Chips são interativos (filtros); badges são informativos (status). Nunca use badge como botão.</p>
+  </div>
+  <div class="g2" style="align-items:start">
+    <div>
+      <h3 class="sub" style="margin-top:0">Chips de categoria</h3>
+      <div class="row" style="gap:8px"><span class="chip on">Todas</span><span class="chip">Tratores</span><span class="chip">Pulverizadores</span><span class="chip">Implementos</span></div>
+      <h3 class="sub">Chips de filtro</h3>
+      <div class="row" style="gap:8px"><span class="chip">{{i:zap}} Disponível agora</span><span class="chip">{{i:truck}} Faz entrega</span><span class="chip on">{{i:map-pin}} Até 10 km <svg class="ic x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></span></div>
+      <div class="row" style="gap:8px;margin-top:10px"><span class="chip sm">{{i:clock}} Trator 75 cv</span><span class="chip sm">{{i:clock}} Pulverizador</span><span class="chip soft sm">{{i:plus}} Mais filtros</span></div>
+      <h3 class="sub">Badges de status</h3>
+      <div class="row" style="gap:8px">
+        <span class="badge b-avail">{{i:zap}} Disponível agora</span>
+        <span class="badge b-brand">Trator</span>
+        <span class="badge b-brand">{{i:clock}} Anunciada há 3 dias</span>
+        <span class="badge b-success">Confirmada</span>
+        <span class="badge b-neutral">{{i:calendar}} Sob agendamento</span>
+        <span class="badge b-info">Em andamento</span>
+        <span class="badge b-danger">Cancelada</span>
+        <span class="badge b-solid">Novo</span>
+        <span class="badge b-solid-orange">−15%</span>
+        <span class="badge b-glass">Trator · 2022</span>
+      </div>
+      <h3 class="sub">Código de reserva</h3>
+      <span class="code-pill">#MJ-78359</span>
+    </div>
+    <div>
+      <h3 class="sub" style="margin-top:0">Avatares</h3>
+      <div class="row" style="gap:16px;align-items:flex-end">
+        <span class="avatar xs">V</span><span class="avatar">V</span><span class="avatar lg g">PM</span><span class="avatar xl g">PM</span><span class="avatar o">AV</span><span class="avatar gr">JS</span>
+      </div>
+      <p class="muted-mono" style="margin-top:10px">28 · 40 · 56 · 72 (perfil, com anel) · cor derivada do nome</p>
+      <h3 class="sub">Metadados</h3>
+      <div class="col">
+        <div class="rating">{{i:star}} <b>4,9</b> (86 avaliações)</div>
+        <div class="meta">{{i:map-pin}} 4,2 km <span class="dot"></span> Petrolina · PE <span class="dot"></span> {{i:star}} 4,9</div>
+        <div class="row" style="gap:10px"><span class="verified">{{i:shield-check}} Verificado</span><span style="font-size:12.5px;color:var(--n-600)">Produtor rural</span></div>
+      </div>
+      <h3 class="sub">Preço</h3>
+      <div class="row" style="gap:32px;align-items:flex-end">
+        <div><div class="price">R$ 350 <small>/ diária</small></div><span class="muted-mono">price · card</span></div>
+        <div><div class="price lg">R$ 350</div><span class="muted-mono">price-lg · detalhe</span></div>
+        <div><div class="price xl">R$ 1.400</div><span class="muted-mono">price-xl · total</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section class="ds-section tint" id="cards" data-name="10 · Cards">
+  <div class="sec-head">
+    <div class="sec-num">10</div>
+    <div><div class="sec-kicker">Componentes</div><h2 class="sec-title">Cards</h2></div>
+    <p class="sec-desc">Superfícies brancas, raio 18, sombra sh-2. A foto sempre tem raio próprio (12) quando não encosta na borda.</p>
+  </div>
+  <div class="g3" style="grid-template-columns:390px 1fr 1fr;align-items:start">
+    <div class="col" style="gap:12px">
+      <div class="spec-label"><span class="platform m">Mobile</span> &nbsp;Card de máquina · lista</div>
+      <div class="m-card"><img class="ph" src="{{img:john-deere}}" alt=""><div class="bd"><h6>John Deere 5078E</h6><div class="meta">{{i:map-pin}} 4,2 km <span class="dot"></span> {{i:star}} 4,9 (86)</div><div class="badges"><span class="badge b-avail">{{i:zap}} Disponível agora</span><span class="badge b-brand">Trator</span></div><div class="price">R$ 350 <small>/ diária</small></div></div></div>
+      <div class="m-card"><img class="ph" src="{{img:new-holland}}" alt=""><div class="bd"><h6>New Holland TT4.75</h6><div class="meta">{{i:map-pin}} 11 km <span class="dot"></span> {{i:star}} 4,9 (77)</div><div class="badges"><span class="badge b-neutral">{{i:calendar}} Sob agendamento</span><span class="badge b-brand">Trator</span></div><div class="price">R$ 340 <small>/ diária</small></div></div></div>
+      <div class="spec-label" style="margin-top:16px">Mini card · carrossel do mapa</div>
+      <div class="row" style="gap:12px;flex-wrap:nowrap"><div class="mini-card"><img src="{{img:john-deere}}" alt=""><div><h6>John Deere 5078E</h6><div class="meta">4,2 km · 4,9 ★</div><div class="price" style="font-size:14px">R$ 350 <small>/dia</small></div></div></div></div>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="spec-label"><span class="platform d">Desktop</span> &nbsp;Card de máquina · grid</div>
+      <div class="v-card"><div class="media"><img src="{{img:jacto}}" alt=""><span class="badge b-avail">{{i:zap}} Disponível agora</span><span class="icon-btn glass sm">{{i:heart}}</span></div><div class="bd"><div class="row" style="justify-content:space-between"><span class="badge b-brand">Pulverizador</span><div class="rating">{{i:star}} <b>4,7</b> (41)</div></div><h6>Jacto Uniport 2030</h6><div class="meta">{{i:map-pin}} 9,1 km <span class="dot"></span> Juazeiro · BA</div><div class="ft"><div class="price">R$ 480 <small>/ diária</small></div><span class="btn btn-primary btn-sm">Reservar</span></div></div></div>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="spec-label">Card de reserva</div>
+      <div class="res-card"><div class="top"><img src="{{img:john-deere}}" alt=""><div class="col" style="gap:5px"><div class="row" style="gap:8px"><span class="badge b-success">Confirmada</span><span class="muted-mono">#MJ-78359</span></div><b style="font-size:15px">John Deere 5078E</b><div class="meta">{{i:calendar}} 19 set → 22 set · 4 dias</div><div class="meta">{{i:map-pin}} Retirada no local</div></div></div><div class="ft"><div class="t"><small>TOTAL</small><b>R$ 1.400</b></div><span style="flex:1"></span><span class="btn btn-secondary btn-sm">Conversar</span><span class="btn btn-primary btn-sm">Ver reserva</span></div></div>
+      <div class="spec-label" style="margin-top:16px">Estatísticas</div>
+      <div class="row" style="gap:10px;flex-wrap:nowrap"><div class="stat"><b>6</b><span>locações</span></div><div class="stat"><b>4,9</b><span>sua avaliação</span></div><div class="stat"><b>2</b><span>concluídas</span></div></div>
+      <div class="row" style="gap:12px;flex-wrap:nowrap"><div class="stat d"><span>Receita do mês</span><b style="margin-top:8px">R$ 8.420</b><span class="trend">{{i:trending-up}} +18% vs. agosto</span></div><div class="stat d"><span>Taxa de ocupação</span><b style="margin-top:8px">72%</b><span class="trend">{{i:trending-up}} +6 p.p.</span></div></div>
+    </div>
+  </div>
+
+  <div class="g3" style="margin-top:48px;align-items:start">
+    <div class="col" style="gap:12px">
+      <div class="spec-label">Painel de preço</div>
+      <div class="price-panel"><div><small>Valor da diária</small><div class="price lg">R$ 350</div></div><div class="r"><small>Entrega estimada</small><b>R$ 27</b></div></div>
+      <div class="row" style="gap:12px;flex-wrap:nowrap"><div class="info-tile">{{i:calendar-check}}<div><small>Disponível há</small><b>3 dias</b></div></div><div class="info-tile">{{i:wrench}}<div><small>Última manutenção</small><b>há 2 meses</b></div></div></div>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="spec-label">Ficha técnica</div>
+      <div class="spec-grid"><div><small>Ano</small><b>2022</b></div><div><small>Modelo</small><b>5078E</b></div><div><small>Potência</small><b>78 cv</b></div><div><small>Horas trabalhadas</small><b>1.842 h</b></div><div><small>Combustível</small><b>Diesel</b></div><div><small>Transmissão</small><b>Manual 12×4</b></div></div>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="spec-label">Lista de menu</div>
+      <div class="menu-group"><div class="menu-item">{{i:calendar-check}} Minhas reservas <span class="count">2</span>{{i:chevron-right}}</div><div class="menu-item">{{i:credit-card}} Pagamentos {{i:chevron-right}}</div><div class="menu-item">{{i:map-pin}} Endereços {{i:chevron-right}}</div><div class="menu-item danger">{{i:log-out}} Sair</div></div>
+    </div>
+  </div>
+  <style>.menu-item>.ic:last-child{margin-left:auto;color:var(--n-400);width:16px;height:16px}.menu-item .count+.ic{margin-left:8px!important}.menu-item.danger>.ic:last-child{margin-left:0;color:var(--danger-500);width:20px;height:20px}</style>
+
+  <div class="g2" style="margin-top:48px">
+    <div>
+      <div class="spec-label">Resumo de valores</div>
+      <div class="sum"><div class="sum-row">4 diárias × R$ 350<b>R$ 1.400</b></div><div class="sum-row">Retirada no local<b>Sem custo</b></div><div class="sum-row total">Total<span class="price lg">R$ 1.400</span></div></div>
+    </div>
+    <div>
+      <div class="spec-label">Skeleton (carregando)</div>
+      <div class="m-card"><div class="skel" style="width:96px;height:96px;border-radius:12px"></div><div class="bd" style="gap:10px;padding-top:4px"><div class="skel" style="height:14px;width:70%"></div><div class="skel" style="height:10px;width:50%"></div><div class="skel" style="height:20px;width:60%"></div><div class="skel" style="height:14px;width:35%"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section class="ds-section" id="navegacao" data-name="11 · Navegação">
+  <div class="sec-head">
+    <div class="sec-num">11</div>
+    <div><div class="sec-kicker">Componentes</div><h2 class="sec-title">Navegação</h2></div>
+    <p class="sec-desc">No mobile, 5 destinos fixos na base com o QR Code no centro. No desktop, uma top bar com busca e links; a área do proprietário ganha sidebar.</p>
+  </div>
+  <div class="g2" style="grid-template-columns:390px 1fr;align-items:start;gap:48px">
+    <div class="col" style="gap:20px">
+      <span class="platform m">{{i:smartphone:12}} Mobile</span>
+      <div class="spec-label" style="margin:0">App header</div>
+      <div class="card" style="overflow:hidden;border-radius:16px"><div class="app-header">{{logo:full}}<span class="sp"></span><span class="icon-btn flat">{{i:bell}}</span><span class="avatar" style="width:36px;height:36px">V</span></div></div>
+      <div class="spec-label" style="margin:0">Page header</div>
+      <div class="card" style="overflow:hidden;border-radius:16px"><div class="page-header"><span class="icon-btn flat">{{i:arrow-left}}</span><div><h3>Escolher período</h3><p>John Deere 5078E · R$ 350/dia</p></div><span class="sp"></span></div></div>
+      <div class="spec-label" style="margin:0">Bottom navigation</div>
+      <div class="card" style="overflow:visible;border-radius:16px;padding-top:30px;background:transparent;box-shadow:none;border:none"><div class="bottom-nav" style="border-radius:0 0 16px 16px;border:1px solid var(--n-100)">
+        <div class="bn-item on">{{i:home}}Início</div><div class="bn-item">{{i:search}}Buscar</div><div class="bn-center"><span class="fab">{{i:scan}}</span>QR Code</div><div class="bn-item">{{i:calendar-check}}Reservas</div><div class="bn-item">{{i:user}}Perfil</div>
+      </div></div>
+      <div class="spec-label" style="margin:0">Tabs</div>
+      <div class="card" style="overflow:hidden;border-radius:16px"><div class="tabs"><div class="tab on">Próximas <span class="n">1</span></div><div class="tab">Em andamento</div><div class="tab">Concluídas</div></div></div>
+      <div class="spec-label" style="margin:0">Segmented control</div>
+      <div><span class="segmented"><span class="on">{{i:map}} Mapa</span><span>{{i:list}} Lista</span></span></div>
+    </div>
+    <div class="col" style="gap:20px">
+      <span class="platform d">{{i:grid:12}} Desktop</span>
+      <div class="spec-label" style="margin:0">Top bar · 72 px</div>
+      <div class="card" style="overflow:hidden;border-radius:16px"><div class="topbar">{{logo:full}}<div class="search">{{i:search:18}}<span class="val">Buscar trator, pulverizador, implemento…</span><span class="icon-btn solid">{{i:sliders}}</span></div><nav><a class="on">Explorar</a><a>Reservas</a><a>Anunciar</a></nav><div class="right"><span class="icon-btn flat">{{i:message}}</span><span class="icon-btn flat">{{i:bell}}</span><span class="avatar" style="width:36px;height:36px">V</span></div></div></div>
+      <div class="g2" style="grid-template-columns:248px 1fr;gap:24px;align-items:start">
+        <div><div class="spec-label">Sidebar (proprietário)</div><div class="card" style="overflow:hidden;border-radius:16px"><div class="sidebar" style="border:none">
+          <div class="side-item on">{{i:grid}} Painel</div><div class="side-item">{{i:tractor}} Minhas máquinas</div><div class="side-item">{{i:calendar-check}} Reservas</div><div class="side-item">{{i:message}} Mensagens</div><div class="side-item">{{i:credit-card}} Recebimentos</div>
+          <div class="side-label">Conta</div><div class="side-item">{{i:settings}} Configurações</div><div class="side-item">{{i:help}} Ajuda</div></div></div></div>
+        <div class="col" style="gap:20px">
+          <div><div class="spec-label">Breadcrumb</div><div class="crumbs">Explorar {{i:chevron-right}} Tratores {{i:chevron-right}} <b>John Deere 5078E</b></div></div>
+          <div><div class="spec-label">Etapas do checkout</div><div class="progress-steps"><span class="st done"><i>{{i:check:14}}</i>Período</span><span class="ln done"></span><span class="st done"><i>{{i:check:14}}</i>Recebimento</span><span class="ln done"></span><span class="st on"><i>3</i>Pagamento</span><span class="ln"></span><span class="st"><i>4</i>Confirmação</span></div></div>
+          <div><div class="spec-label">Paginação</div><div class="pager"><span>{{i:chevron-left}}</span><span class="on">1</span><span>2</span><span>3</span><span>…</span><span>8</span><span>{{i:chevron-right}}</span></div></div>
+          <div><div class="spec-label">Tabs (desktop)</div><div class="tabs" style="max-width:520px;background:transparent"><div class="tab on" style="flex:none;padding:14px 18px">Próximas <span class="n">1</span></div><div class="tab" style="flex:none;padding:14px 18px">Em andamento</div><div class="tab" style="flex:none;padding:14px 18px">Concluídas</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section class="ds-section tint" id="feedback" data-name="12 · Feedback e overlays">
+  <div class="sec-head">
+    <div class="sec-num">12</div>
+    <div><div class="sec-kicker">Componentes</div><h2 class="sec-title">Feedback e overlays</h2></div>
+    <p class="sec-desc">Comunicar o estado sem bloquear: toasts para confirmações rápidas, alertas inline para contexto, sheets e modais para decisões.</p>
+  </div>
+  <div class="g3" style="align-items:start">
+    <div class="col" style="gap:12px">
+      <div class="spec-label">Alertas inline</div>
+      <div class="alert info">{{i:info}}<div>Leve documento com foto e a habilitação exigida (Categoria C).</div></div>
+      <div class="alert success">{{i:check-circle}}<div><b>Pagamento aprovado</b>O proprietário foi avisado.</div></div>
+      <div class="alert warning">{{i:alert}}<div><b>Restam 2 datas livres</b>Garanta sua reserva para setembro.</div></div>
+      <div class="alert danger">{{i:x-circle}}<div><b>Pagamento recusado</b>Verifique os dados do cartão.</div></div>
+      <div class="spec-label" style="margin-top:16px">Toast</div>
+      <div><span class="toast">{{i:check-circle}} Adicionado aos favoritos <span class="act">Desfazer</span></span></div>
+      <div class="spec-label" style="margin-top:16px">Carregamento</div>
+      <div class="row" style="gap:28px"><div class="loader-dots"><i></i><i></i><i></i></div><div class="spinner"></div><span class="btn btn-primary is-disabled btn-sm"><span class="spinner" style="width:16px;height:16px;border-width:2px;border-color:rgba(255,255,255,.4);border-top-color:#fff"></span> Processando</span></div>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="spec-label"><span class="platform m">Mobile</span> &nbsp;Bottom sheet</div>
+      <div style="background:linear-gradient(#C9D9BF,#B9CEAD);border-radius:24px;padding-top:120px;overflow:hidden">
+        <div class="sheet">
+          <div class="handle"></div>
+          <div class="row" style="gap:12px;flex-wrap:nowrap;align-items:flex-start"><img src="{{img:john-deere}}" style="width:64px;height:64px;border-radius:12px;object-fit:cover" alt=""><div class="col" style="gap:4px;flex:1"><b style="font:700 16px/1.2 var(--font-display)">John Deere 5078E</b><div class="meta">{{i:map-pin}} 4,2 km · Petrolina · PE</div><div class="row" style="gap:6px"><span class="badge b-avail">{{i:zap}} Disponível agora</span><span class="badge b-brand">78 cv</span></div></div><span class="icon-btn sm flat" style="background:var(--n-50)">{{i:x}}</span></div>
+          <div class="row" style="gap:10px;margin-top:14px;flex-wrap:nowrap"><span class="btn btn-secondary" style="flex:1">Ver detalhes</span><span class="btn btn-primary" style="flex:1">Reservar</span></div>
+        </div>
+      </div>
+      <div class="spec-label" style="margin-top:16px">Mapa · pins</div>
+      <div class="map" style="height:150px;border-radius:18px">
+        <svg class="base" viewBox="0 0 400 150" preserveAspectRatio="none"><path d="M0 110 C80 90 120 130 200 100 S320 60 400 80" stroke="#A9CBE0" stroke-width="10" fill="none"/><path d="M40 0 L120 150 M260 0 L220 150 M0 40 L400 60" stroke="#fff" stroke-width="5" fill="none"/><path d="M40 0 L120 150 M260 0 L220 150" stroke="#F2C879" stroke-width="2" fill="none"/></svg>
+        <div class="pin" style="left:40px;top:28px"><span class="tag">R$ 480</span><span class="ph"><img src="{{img:jacto}}" alt=""></span></div>
+        <div class="pin on" style="left:150px;top:18px"><span class="tag">R$ 350</span><span class="ph"><img src="{{img:john-deere}}" alt=""></span></div>
+        <div class="pin" style="left:270px;top:40px"><span class="tag">R$ 130</span><span class="ph"><img src="{{img:rocadeira}}" alt=""></span></div>
+        <span class="me-dot" style="left:350px;top:110px"></span>
+      </div>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="spec-label"><span class="platform d">Desktop</span> &nbsp;Modal</div>
+      <div class="modal" style="width:100%"><div class="mh"><div class="icon-btn tonal" style="background:var(--danger-50);color:var(--danger-500)">{{i:alert}}</div><h4>Cancelar esta reserva?</h4><span class="icon-btn sm flat">{{i:x}}</span></div><div class="mb">O valor de R$ 1.400 será estornado via PIX em até 2 dias úteis. Esta ação não pode ser desfeita.</div><div class="mf"><span class="btn btn-ghost">Voltar</span><span class="btn btn-danger">Cancelar reserva</span></div></div>
+      <div class="spec-label" style="margin-top:16px">Estado de sucesso</div>
+      <div class="card" style="padding:28px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px"><div class="success-mark"><div>{{i:check}}</div></div><b style="font:800 22px/1.2 var(--font-display)">Reserva confirmada!</b><p style="font-size:13.5px;color:var(--n-600)">O proprietário já foi avisado e vai confirmar em instantes.</p><span class="code-pill">#MJ-78359</span></div>
+      <div class="spec-label" style="margin-top:16px">Estado vazio</div>
+      <div class="card"><div class="empty"><div class="art">{{i:tractor}}</div><h5>Nenhuma reserva ainda</h5><p>Encontre a máquina certa perto da sua propriedade.</p><span class="btn btn-primary btn-sm" style="margin-top:6px">Explorar máquinas</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section class="ds-section" id="reserva" data-name="13 · Calendário e reserva">
+  <div class="sec-head">
+    <div class="sec-num">13</div>
+    <div><div class="sec-kicker">Componentes</div><h2 class="sec-title">Calendário e reserva</h2></div>
+    <p class="sec-desc">Seleção de intervalo com início e fim em círculo verde e faixa green-100 entre eles. Dias indisponíveis riscados.</p>
+  </div>
+  <div class="g3" style="align-items:start">
+    <div class="cal">
+      <div class="cal-h"><span class="icon-btn">{{i:chevron-left}}</span><b>Setembro de 2026</b><span class="icon-btn on">{{i:chevron-right}}</span></div>
+      <div class="cal-g">
+        <span class="wd">DOM</span><span class="wd">SEG</span><span class="wd">TER</span><span class="wd">QUA</span><span class="wd">QUI</span><span class="wd">SEX</span><span class="wd">SÁB</span>
+        <span class="d"></span><span class="d"></span><span class="d">1</span><span class="d">2</span><span class="d">3</span><span class="d">4</span><span class="d">5</span>
+        <span class="d off">6</span><span class="d off">7</span><span class="d">8</span><span class="d">9</span><span class="d today"><span>10</span></span><span class="d">11</span><span class="d">12</span>
+        <span class="d">13</span><span class="d">14</span><span class="d">15</span><span class="d">16</span><span class="d">17</span><span class="d off">18</span><span class="d s"><span>19</span></span>
+        <span class="d mid">20</span><span class="d mid">21</span><span class="d e"><span>22</span></span><span class="d">23</span><span class="d">24</span><span class="d">25</span><span class="d">26</span>
+        <span class="d">27</span><span class="d">28</span><span class="d">29</span><span class="d">30</span><span class="d"></span><span class="d"></span><span class="d"></span>
+      </div>
+      <div class="cal-legend"><span><span class="status-dot" style="background:var(--green-500)"></span>Período escolhido</span><span><span class="status-dot" style="background:var(--n-300)"></span>Indisponível</span><span><span class="status-dot" style="border:1.5px solid var(--green-500)"></span>Hoje</span></div>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="spec-label">Estados do dia</div>
+      <table class="alias-table">
+        <tr><th>Estado</th><th>Visual</th></tr>
+        <tr><td>Disponível</td><td>n-900 · 14/500</td></tr>
+        <tr><td>Hoje</td><td>Anel 1,5 px green-500</td></tr>
+        <tr><td>Início / Fim</td><td>Círculo 40 green-500 · texto branco 700</td></tr>
+        <tr><td>No intervalo</td><td>Faixa green-100 · texto green-800</td></tr>
+        <tr><td>Indisponível</td><td>n-300 riscado · não clicável</td></tr>
+      </table>
+      <div class="spec-label" style="margin-top:12px">Subtotal</div>
+      <div class="sum"><div class="sum-row">4 diárias × R$ 350<b>R$ 1.400</b></div><div class="sum-row total">Subtotal das diárias<span class="price lg">R$ 1.400</span></div></div>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="spec-label">Rota de retirada</div>
+      <div class="card" style="padding:16px">
+        <b style="font:700 16px/1 var(--font-display)">Onde retirar</b>
+        <div style="margin-top:14px;padding:14px;border-radius:14px;background:var(--n-50);display:flex;gap:12px">
+          <div style="display:flex;flex-direction:column;align-items:center;padding-top:4px"><span class="status-dot" style="background:var(--green-500)"></span><span style="flex:1;width:2px;background:var(--green-200);margin:4px 0"></span><span class="status-dot" style="background:var(--green-500)"></span></div>
+          <div class="col" style="gap:16px"><div><div class="field-label" style="font-size:10px;color:var(--n-600)">Você sai de</div><b style="font-size:13.5px">Sítio Nova Esperança — Zona Rural, Petrolina/PE</b></div><div><div class="field-label" style="font-size:10px;color:var(--n-600)">Retira em</div><b style="font-size:13.5px">Pátio AgroVale — BR-407, km 12, Petrolina/PE</b></div></div>
+        </div>
+        <div class="row" style="margin-top:14px;gap:48px"><div><small style="font-size:12px;color:var(--n-600)">Distância</small><div style="font:800 20px/1.2 var(--font-display)">4,2 km</div></div><div><small style="font-size:12px;color:var(--n-600)">Deslocamento</small><div style="font:800 20px/1.2 var(--font-display)">~11 min</div></div></div>
+      </div>
+      <div class="spec-label" style="margin-top:12px">PIX</div>
+      <div class="card" style="padding:16px;display:flex;gap:16px;align-items:center">
+        <div style="width:96px;height:96px;border-radius:12px;border:1px solid var(--n-200);display:grid;place-items:center;color:var(--n-900)">{{i:qr:72}}</div>
+        <div class="col" style="gap:8px"><span style="font-size:13px;color:var(--n-600)">Escaneie no app do seu banco ou use o código copia-e-cola.</span><span class="btn btn-tonal btn-sm" style="align-self:flex-start">Copiar código</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section class="ds-section tint" id="mobile" data-name="14 · Telas mobile">
+  <div class="sec-head">
+    <div class="sec-num">14</div>
+    <div><div class="sec-kicker">Padrões</div><h2 class="sec-title">Telas mobile</h2></div>
+    <p class="sec-desc">Composições de referência em 390 × 844 montadas apenas com os componentes deste sistema.</p>
+  </div>
+  <div class="screens">
+    <!-- Home / mapa -->
+    <div>
+      <div class="phone">
+        <div class="statusbar">9:41<span class="sb-r"><i style="width:17px;height:11px"></i><i style="width:15px;height:11px;border-radius:50%"></i><i style="width:25px;height:12px;border-radius:3px"></i></span></div>
+        <div class="app-header" style="border:none">{{logo:full}}<span class="sp"></span><span class="icon-btn flat">{{i:bell}}</span><span class="avatar" style="width:36px;height:36px">V</span></div>
+        <div class="scroll map" style="display:block">
+          <svg class="base" viewBox="0 0 390 620" preserveAspectRatio="none"><rect width="390" height="620" fill="#E6EEDD"/><path d="M0 420 C90 380 150 470 230 430 S340 330 390 360" stroke="#A9CBE0" stroke-width="16" fill="none"/><path d="M30 0 L150 620 M300 0 L240 620 M0 200 L390 250 M0 520 L390 470" stroke="#fff" stroke-width="7" fill="none"/><path d="M30 0 L150 620 M300 0 L240 620" stroke="#F2C879" stroke-width="2.5" fill="none"/><rect x="170" y="300" width="90" height="70" rx="10" fill="#D9E5CC"/></svg>
+          <div style="position:absolute;left:16px;right:16px;top:12px;z-index:2" class="col"><div class="search">{{i:search}}<span class="val">O que você precisa hoje?</span><span class="icon-btn solid">{{i:sliders}}</span></div><div class="row" style="gap:8px;flex-wrap:nowrap;overflow:hidden"><span class="chip on">Todas</span><span class="chip">Tratores</span><span class="chip">Pulverizadores</span><span class="chip">Implementos</span></div></div>
+          <div class="pin" style="left:50px;top:170px"><span class="tag">R$ 480</span><span class="ph"><img src="{{img:jacto}}" alt=""></span></div>
+          <div class="pin on" style="left:150px;top:230px"><span class="tag">R$ 350</span><span class="ph"><img src="{{img:john-deere}}" alt=""></span></div>
+          <div class="pin" style="left:260px;top:180px"><span class="tag">R$ 130</span><span class="ph"><img src="{{img:rocadeira}}" alt=""></span></div>
+          <div class="pin" style="left:240px;top:330px"><span class="tag">R$ 340</span><span class="ph"><img src="{{img:new-holland}}" alt=""></span></div>
+          <div class="pin" style="left:70px;top:330px"><span class="tag">R$ 420</span><span class="ph"><img src="{{img:massey}}" alt=""></span></div>
+          <span class="me-dot" style="left:190px;top:330px"></span>
+          <span class="icon-btn" style="position:absolute;right:16px;top:430px;color:var(--green-500)">{{i:locate}}</span>
+          <div style="position:absolute;left:0;right:0;bottom:12px;padding:0 16px"><div class="row" style="justify-content:space-between;margin-bottom:10px"><b style="font-size:14px"><span style="color:var(--green-500)">6</span> máquinas perto de você</b><span style="font-size:13px;font-weight:600;color:var(--green-500)">Ver lista</span></div><div class="row" style="gap:10px;flex-wrap:nowrap"><div class="mini-card"><img src="{{img:john-deere}}" alt=""><div><h6>John Deere 5078E</h6><div class="meta">4,2 km · 4,9 ★</div><div class="price" style="font-size:14px">R$ 350 <small>/dia</small></div></div></div><div class="mini-card"><img src="{{img:new-holland}}" alt=""><div><h6>New Holland TT4</h6><div class="meta">11 km · 4,9 ★</div><div class="price" style="font-size:14px">R$ 340 <small>/dia</small></div></div></div></div></div>
+        </div>
+        <div class="bottom-nav"><div class="bn-item on">{{i:home}}Início</div><div class="bn-item">{{i:search}}Buscar</div><div class="bn-center"><span class="fab">{{i:scan}}</span>QR Code</div><div class="bn-item">{{i:calendar-check}}Reservas</div><div class="bn-item">{{i:user}}Perfil</div></div>
+      </div>
+      <div class="screen-cap">Início · mapa<span>search · chips · pins · mini-card · bottom-nav</span></div>
+    </div>
+
+    <!-- Detalhe -->
+    <div>
+      <div class="phone">
+        <div class="scroll" style="background:#fff">
+          <div style="position:relative;height:250px"><img src="{{img:john-deere}}" style="width:100%;height:100%;object-fit:cover" alt=""><div style="position:absolute;left:16px;right:16px;top:52px;display:flex;justify-content:space-between"><span class="icon-btn glass">{{i:arrow-left}}</span><span class="row" style="gap:8px"><span class="icon-btn glass">{{i:share}}</span><span class="icon-btn glass">{{i:heart}}</span></span></div><span class="badge b-glass" style="position:absolute;left:16px;bottom:16px">Trator · 2022</span></div>
+          <div style="padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--bg-app)">
+            <div class="row" style="gap:6px"><span class="badge b-avail">{{i:zap}} Disponível agora</span><span class="badge b-brand">Trator</span><span class="badge b-brand">{{i:clock}} Há 3 dias</span></div>
+            <div><h1 style="font:700 24px/1.25 var(--font-display)">John Deere 5078E</h1><div class="meta" style="margin-top:6px">{{i:map-pin}} Petrolina, PE · 4,2 km de você</div><div class="rating" style="margin-top:6px">{{i:star}} <b>4,9</b> 86 avaliações</div></div>
+            <div class="price-panel"><div><small>Valor da diária</small><div class="price lg">R$ 350</div></div><div class="r"><small>Entrega estimada</small><b>R$ 27</b></div></div>
+            <div class="row" style="gap:10px;flex-wrap:nowrap"><div class="info-tile">{{i:calendar-check}}<div><small>Disponível há</small><b>3 dias</b></div></div><div class="info-tile">{{i:wrench}}<div><small>Manutenção</small><b>há 2 meses</b></div></div></div>
+            <h3 style="font:700 17px/1.3 var(--font-display);margin-top:4px">Informações da máquina</h3>
+            <div class="spec-grid"><div><small>Ano</small><b>2022</b></div><div><small>Modelo</small><b>5078E</b></div><div><small>Potência</small><b>78 cv</b></div><div><small>Horas</small><b>1.842 h</b></div></div>
+          </div>
+        </div>
+        <div class="footer-bar"><span class="btn btn-secondary btn-lg" style="flex:1">Pegar agora</span><span class="btn btn-primary btn-lg" style="flex:1">Reservar</span></div>
+      </div>
+      <div class="screen-cap">Detalhe da máquina<span>badges · price-panel · info-tile · spec-grid · footer-bar</span></div>
+    </div>
+
+    <!-- Pagamento -->
+    <div>
+      <div class="phone">
+        <div class="statusbar">9:41<span class="sb-r"><i style="width:17px;height:11px"></i><i style="width:15px;height:11px;border-radius:50%"></i><i style="width:25px;height:12px;border-radius:3px"></i></span></div>
+        <div class="page-header"><span class="icon-btn flat">{{i:arrow-left}}</span><div><h3>Pagamento</h3><p>Confira antes de confirmar</p></div></div>
+        <div class="scroll" style="padding:16px;display:flex;flex-direction:column;gap:12px">
+          <div class="card" style="padding:14px"><div class="row" style="gap:12px;flex-wrap:nowrap"><img src="{{img:john-deere}}" style="width:52px;height:52px;border-radius:10px;object-fit:cover" alt=""><div style="flex:1"><b style="font-size:14.5px">John Deere 5078E</b><div style="font-size:12.5px;color:var(--n-600)">AgroVale Equipamentos</div></div><span class="btn-link">Ver</span></div>
+            <div class="sum" style="border:none;padding:4px 0 0;margin-top:8px"><div class="sum-row">Período<b>19 set → 22 set · 4 dias</b></div><div class="sum-row">Recebimento<b>Retirada no local</b></div><div class="sum-row">Local<b>Pátio AgroVale — BR-407,<br>km 12, Petrolina/PE</b></div></div></div>
+          <div class="sum"><div class="sum-row">4 diárias × R$ 350<b>R$ 1.400</b></div><div class="sum-row">Retirada no local<b>Sem custo</b></div><div class="sum-row total">Total<span class="price lg">R$ 1.400</span></div></div>
+          <h3 style="font:700 16px/1.3 var(--font-display);margin-top:4px">Forma de pagamento</h3>
+          <div class="pay on"><span class="pi">{{i:qr}}</span><div><h6>PIX</h6><p>Aprovação imediata</p></div><span class="radio on"></span></div>
+          <div class="pay"><span class="pi">{{i:credit-card}}</span><div><h6>Cartão de crédito</h6><p>Até 3× sem juros</p></div><span class="radio"></span></div>
+        </div>
+        <div class="footer-bar"><div><div style="font-size:11px;color:var(--n-600)">Total</div><div class="price">R$ 1.400</div></div><span class="btn btn-primary btn-lg" style="flex:1">Confirmar pagamento</span></div>
+      </div>
+      <div class="screen-cap">Pagamento<span>page-header · summary · pay-option · footer-bar</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section class="ds-section" id="desktop" data-name="15 · Telas desktop">
+  <div class="sec-head">
+    <div class="sec-num">15</div>
+    <div><div class="sec-kicker">Padrões</div><h2 class="sec-title">Telas desktop</h2></div>
+    <p class="sec-desc">Mesmos componentes reorganizados em 1280 px: o mapa vira painel lateral e a ação de reserva vira um card fixo.</p>
+  </div>
+
+  <!-- Explorar -->
+  <div class="browser">
+    <div class="browser-bar"><i></i><i></i><i></i><span class="url">app.maqja.com.br/explorar</span></div>
+    <div class="topbar">{{logo:full}}<div class="search">{{i:search:18}}<span class="val">Buscar trator, pulverizador, implemento…</span><span class="icon-btn solid">{{i:sliders}}</span></div><nav><a class="on">Explorar</a><a>Reservas</a><a>Anunciar</a></nav><div class="right"><span class="icon-btn flat">{{i:message}}</span><span class="icon-btn flat">{{i:bell}}</span><span class="avatar" style="width:36px;height:36px">V</span></div></div>
+    <div style="display:flex;height:760px">
+      <div style="flex:0 0 748px;padding:24px 32px;display:flex;flex-direction:column;gap:20px;overflow:hidden">
+        <div class="row" style="justify-content:space-between"><div><h2 style="font:700 24px/1.2 var(--font-display)">Máquinas perto de Petrolina, PE</h2><p style="font-size:14px;color:var(--n-600);margin-top:4px">6 resultados · ordenado por mais próximos</p></div><span class="segmented"><span>{{i:map}} Mapa</span><span class="on">{{i:grid}} Grade</span></span></div>
+        <div class="row" style="gap:8px"><span class="chip on">Todas</span><span class="chip">Tratores</span><span class="chip">Pulverizadores</span><span class="chip">Implementos</span><span class="chip">{{i:zap}} Disponível agora</span><span class="chip">{{i:truck}} Faz entrega</span></div>
+        <div class="g2" style="gap:20px">
+          <div class="v-card"><div class="media" style="height:168px"><img src="{{img:john-deere}}" alt=""><span class="badge b-avail">{{i:zap}} Disponível agora</span><span class="icon-btn glass sm">{{i:heart}}</span></div><div class="bd"><div class="row" style="justify-content:space-between"><span class="badge b-brand">Trator</span><div class="rating">{{i:star}} <b>4,9</b> (86)</div></div><h6>John Deere 5078E</h6><div class="meta">{{i:map-pin}} 4,2 km <span class="dot"></span> AgroVale Equipamentos</div><div class="ft"><div class="price">R$ 350 <small>/ diária</small></div><span class="btn btn-primary btn-sm">Reservar</span></div></div></div>
+          <div class="v-card"><div class="media" style="height:168px"><img src="{{img:jacto}}" alt=""><span class="badge b-avail">{{i:zap}} Disponível agora</span><span class="icon-btn glass sm">{{i:heart}}</span></div><div class="bd"><div class="row" style="justify-content:space-between"><span class="badge b-brand">Pulverizador</span><div class="rating">{{i:star}} <b>4,7</b> (41)</div></div><h6>Jacto Uniport 2030</h6><div class="meta">{{i:map-pin}} 9,1 km <span class="dot"></span> Fazenda Boa Vista</div><div class="ft"><div class="price">R$ 480 <small>/ diária</small></div><span class="btn btn-primary btn-sm">Reservar</span></div></div></div>
+          <div class="v-card"><div class="media" style="height:168px"><img src="{{img:new-holland}}" alt=""><span class="badge b-neutral">{{i:calendar}} Sob agendamento</span><span class="icon-btn glass sm">{{i:heart}}</span></div><div class="bd"><div class="row" style="justify-content:space-between"><span class="badge b-brand">Trator</span><div class="rating">{{i:star}} <b>4,9</b> (77)</div></div><h6>New Holland TT4.75</h6><div class="meta">{{i:map-pin}} 11 km <span class="dot"></span> Sítio São José</div></div></div>
+          <div class="v-card"><div class="media" style="height:168px"><img src="{{img:rocadeira}}" alt=""><span class="badge b-avail">{{i:zap}} Disponível agora</span><span class="icon-btn glass sm">{{i:heart}}</span></div><div class="bd"><div class="row" style="justify-content:space-between"><span class="badge b-brand">Implemento</span><div class="rating">{{i:star}} <b>4,6</b> (29)</div></div><h6>Roçadeira Articulada RA-180</h6><div class="meta">{{i:map-pin}} 3,6 km <span class="dot"></span> AgroVale Equipamentos</div></div></div>
+        </div>
+      </div>
+      <div class="map" style="flex:1;border-left:1px solid var(--n-200)">
+        <svg class="base" viewBox="0 0 532 760" preserveAspectRatio="none"><rect width="532" height="760" fill="#E6EEDD"/><path d="M0 520 C120 470 200 580 310 530 S460 410 532 440" stroke="#A9CBE0" stroke-width="20" fill="none"/><path d="M40 0 L200 760 M410 0 L330 760 M0 250 L532 310 M0 650 L532 590" stroke="#fff" stroke-width="8" fill="none"/><path d="M40 0 L200 760 M410 0 L330 760" stroke="#F2C879" stroke-width="3" fill="none"/><rect x="230" y="360" width="120" height="90" rx="12" fill="#D9E5CC"/></svg>
+        <div class="pin" style="left:80px;top:200px"><span class="tag">R$ 480</span><span class="ph"><img src="{{img:jacto}}" alt=""></span></div>
+        <div class="pin on" style="left:220px;top:270px"><span class="tag">R$ 350</span><span class="ph"><img src="{{img:john-deere}}" alt=""></span></div>
+        <div class="pin" style="left:370px;top:200px"><span class="tag">R$ 130</span><span class="ph"><img src="{{img:rocadeira}}" alt=""></span></div>
+        <div class="pin" style="left:340px;top:420px"><span class="tag">R$ 340</span><span class="ph"><img src="{{img:new-holland}}" alt=""></span></div>
+        <div class="pin" style="left:110px;top:430px"><span class="tag">R$ 420</span><span class="ph"><img src="{{img:massey}}" alt=""></span></div>
+        <span class="me-dot" style="left:270px;top:410px"></span>
+        <div class="col" style="position:absolute;right:20px;top:20px;gap:8px"><span class="icon-btn">{{i:plus}}</span><span class="icon-btn">{{i:minus}}</span><span class="icon-btn" style="color:var(--green-500)">{{i:locate}}</span></div>
+        <div class="mini-card" style="left:150px;top:600px;width:260px"><img src="{{img:john-deere}}" alt=""><div><h6>John Deere 5078E</h6><div class="meta">4,2 km · 4,9 ★</div><div class="price" style="font-size:14px">R$ 350 <small>/dia</small></div></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="screen-cap">Explorar · split lista + mapa<span>topbar · segmented · chips · v-card (grid 2) · map pins · mini-card</span></div>
+
+  <!-- Detalhe desktop -->
+  <div class="browser" style="margin-top:56px">
+    <div class="browser-bar"><i></i><i></i><i></i><span class="url">app.maqja.com.br/maquinas/john-deere-5078e</span></div>
+    <div class="topbar">{{logo:full}}<div class="search">{{i:search:18}}<span class="val">Buscar trator, pulverizador, implemento…</span><span class="icon-btn solid">{{i:sliders}}</span></div><nav><a class="on">Explorar</a><a>Reservas</a><a>Anunciar</a></nav><div class="right"><span class="icon-btn flat">{{i:message}}</span><span class="icon-btn flat">{{i:bell}}</span><span class="avatar" style="width:36px;height:36px">V</span></div></div>
+    <div style="padding:24px 32px 40px">
+      <div class="crumbs" style="margin-bottom:18px">Explorar {{i:chevron-right}} Tratores {{i:chevron-right}} <b>John Deere 5078E</b></div>
+      <div style="display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:180px 180px;gap:12px;border-radius:20px;overflow:hidden;margin-bottom:28px">
+        <img src="{{img:john-deere}}" style="grid-row:span 2;width:100%;height:100%;object-fit:cover" alt="">
+        <img src="{{img:massey}}" style="width:100%;height:100%;object-fit:cover" alt="">
+        <img src="{{img:new-holland}}" style="width:100%;height:100%;object-fit:cover" alt="">
+        <img src="{{img:rocadeira}}" style="width:100%;height:100%;object-fit:cover" alt="">
+        <div style="position:relative"><img src="{{img:jacto}}" style="width:100%;height:100%;object-fit:cover" alt=""><span class="btn btn-secondary btn-sm" style="position:absolute;right:12px;bottom:12px">{{i:image:16}} Ver 12 fotos</span></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 392px;gap:40px;align-items:start">
+        <div class="col" style="gap:20px">
+          <div class="row" style="gap:6px"><span class="badge b-avail">{{i:zap}} Disponível agora</span><span class="badge b-brand">Trator</span><span class="badge b-brand">{{i:clock}} Anunciada há 3 dias</span></div>
+          <div class="row" style="justify-content:space-between;align-items:flex-start"><div><h1 style="font:700 32px/1.2 var(--font-display);letter-spacing:-.01em">John Deere 5078E</h1><div class="row" style="gap:16px;margin-top:8px"><div class="meta" style="font-size:14px">{{i:map-pin}} Petrolina, PE · 4,2 km de você</div><div class="rating" style="font-size:14px">{{i:star}} <b>4,9</b> 86 avaliações</div></div></div><div class="row" style="gap:8px"><span class="btn btn-tonal btn-sm">{{i:share}} Compartilhar</span><span class="btn btn-tonal btn-sm">{{i:heart}} Salvar</span></div></div>
+          <div class="row" style="gap:12px;flex-wrap:nowrap"><div class="info-tile">{{i:calendar-check}}<div><small>Disponível há</small><b>3 dias</b></div></div><div class="info-tile">{{i:wrench}}<div><small>Última manutenção</small><b>há 2 meses</b></div></div><div class="info-tile">{{i:id-card}}<div><small>Habilitação</small><b>Categoria C</b></div></div></div>
+          <h3 style="font:700 20px/1.3 var(--font-display)">Informações da máquina</h3>
+          <div class="spec-grid" style="grid-template-columns:repeat(3,1fr)"><div style="border-right:1px solid var(--n-100)"><small>Ano</small><b>2022</b></div><div style="border-right:1px solid var(--n-100)"><small>Modelo</small><b>5078E</b></div><div style="border-right:none"><small>Potência</small><b>78 cv</b></div><div style="border-bottom:none;border-right:1px solid var(--n-100)"><small>Horas trabalhadas</small><b>1.842 h</b></div><div style="border-bottom:none;border-right:1px solid var(--n-100)"><small>Combustível</small><b>Diesel</b></div><div style="border-bottom:none;border-right:none"><small>Transmissão</small><b>Manual 12×4</b></div></div>
+          <div class="card" style="padding:18px;display:flex;align-items:center;gap:14px"><span class="avatar lg o">AV</span><div style="flex:1"><b style="font-size:15px">AgroVale Equipamentos</b><div class="row" style="gap:10px;margin-top:4px"><span class="verified">{{i:shield-check}} Verificado</span><span style="font-size:12.5px;color:var(--n-600)">Responde em ~15 min · 48 locações</span></div></div><span class="btn btn-secondary btn-sm">{{i:message}} Conversar</span></div>
+        </div>
+        <div class="card" style="padding:22px;display:flex;flex-direction:column;gap:16px;box-shadow:var(--sh-3)">
+          <div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="price lg">R$ 350 <small>/ diária</small></div></div><div class="rating">{{i:star}} <b>4,9</b> (86)</div></div>
+          <div class="row" style="gap:10px;flex-wrap:nowrap"><div class="date-box is-active"><small>Início</small><b>19 set</b></div><div class="date-box"><small>Devolução</small><b>22 set</b></div></div>
+          <div class="col" style="gap:10px"><div class="opt on" style="padding:12px"><div class="opt-ic" style="width:34px;height:34px">{{i:map-pin:18}}</div><div class="body"><h6 style="font-size:14px;margin:0">Retirar no local</h6><p style="margin:0">Sem custo de entrega</p></div><span class="radio on"></span></div><div class="opt" style="padding:12px;box-shadow:none"><div class="opt-ic" style="width:34px;height:34px">{{i:truck:18}}</div><div class="body"><h6 style="font-size:14px;margin:0">Receber na propriedade</h6><p style="margin:0">Frete R$ 27,30</p></div><span class="radio"></span></div></div>
+          <div class="sum" style="border:none;padding:0"><div class="sum-row">4 diárias × R$ 350<b>R$ 1.400</b></div><div class="sum-row">Retirada no local<b>Sem custo</b></div><div class="sum-row total">Total<span class="price lg">R$ 1.400</span></div></div>
+          <span class="btn btn-primary btn-block" style="height:48px">Reservar</span>
+          <span class="btn btn-secondary btn-block" style="height:48px">{{i:zap}} Pegar agora</span>
+          <p style="font-size:12px;color:var(--n-500);text-align:center">Você só será cobrado após a confirmação do proprietário.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="screen-cap">Detalhe da máquina · desktop<span>breadcrumb · galeria · info-tile · spec-grid 3 col · card de reserva sticky</span></div>
+</section>
+
+<!-- ===================================================================== -->
+<section class="ds-section tint" id="motion" data-name="16 · Motion e acessibilidade">
+  <div class="sec-head">
+    <div class="sec-num">16</div>
+    <div><div class="sec-kicker">Diretrizes</div><h2 class="sec-title">Motion e acessibilidade</h2></div>
+    <p class="sec-desc">Movimento curto e funcional. Acessibilidade é requisito, não acabamento: o produto é usado ao ar livre, com luvas e conexão instável.</p>
+  </div>
+  <div class="g3">
+    <div class="panel white"><div class="spec-label">Durações</div><table class="alias-table"><tr><td><span class="tag-mono">dur-fast</span></td><td>120 ms</td><td>Hover, press, toggle</td></tr><tr><td><span class="tag-mono">dur-base</span></td><td>250 ms</td><td>Tabs, chips, cards</td></tr><tr><td><span class="tag-mono">dur-slow</span></td><td>400 ms</td><td>Sheet, modal, rota</td></tr></table></div>
+    <div class="panel white"><div class="spec-label">Curvas</div><table class="alias-table"><tr><td><span class="tag-mono">ease-standard</span></td><td class="muted-mono">.4, 0, .2, 1</td></tr><tr><td><span class="tag-mono">ease-out</span></td><td class="muted-mono">0, 0, .2, 1</td></tr><tr><td><span class="tag-mono">ease-spring</span></td><td class="muted-mono">.34, 1.56, .64, 1</td></tr></table><p style="font-size:12.5px;color:var(--n-600);margin-top:12px">Spring só no check de sucesso e no pin selecionado.</p></div>
+    <div class="panel white"><div class="spec-label">Padrões</div><ul style="font-size:13.5px;color:var(--n-700);line-height:1.9;padding-left:18px"><li>Bottom sheet sobe 100% → 0 em 400 ms</li><li>Pin selecionado escala 1 → 1.15</li><li>Telas empilham da direita (push)</li><li>Respeite <span class="tag-mono">prefers-reduced-motion</span></li></ul></div>
+  </div>
+  <h3 class="sub">Checklist de acessibilidade</h3>
+  <div class="g4">
+    <div class="panel white"><div class="icon-btn tonal" style="margin-bottom:14px">{{i:eye}}</div><b style="font-size:15px">Contraste</b><p style="font-size:13px;color:var(--n-600);margin-top:6px">Texto ≥ 4,5:1, texto grande ≥ 3:1. Laranja-500 só em preço ≥ 18 px bold.</p></div>
+    <div class="panel white"><div class="icon-btn tonal" style="margin-bottom:14px">{{i:smartphone}}</div><b style="font-size:15px">Alvo de toque</b><p style="font-size:13px;color:var(--n-600);margin-top:6px">Mínimo 44 × 44 px; 8 px entre alvos adjacentes.</p></div>
+    <div class="panel white"><div class="icon-btn tonal" style="margin-bottom:14px">{{i:check-circle}}</div><b style="font-size:15px">Não só cor</b><p style="font-size:13px;color:var(--n-600);margin-top:6px">Status sempre com ícone + texto. Calendário risca dias indisponíveis.</p></div>
+    <div class="panel white"><div class="icon-btn tonal" style="margin-bottom:14px">{{i:grid}}</div><b style="font-size:15px">Foco visível</b><p style="font-size:13px;color:var(--n-600);margin-top:6px">Anel de 3 px green-500 / 28% em todo elemento interativo no desktop.</p></div>
+  </div>
+  <h3 class="sub">Tokens para desenvolvimento</h3>
+  <div class="panel" style="background:var(--n-900);border:none;color:#D7EBD3;font:400 13px/1.8 var(--font-mono)">
+    <span style="color:#84C07A">/* importe :root deste arquivo como tokens.css */</span><br>
+    .btn-primary { background: <span style="color:#FFB04D">var(--green-500)</span>; height: 52px; border-radius: <span style="color:#FFB04D">var(--r-full)</span>; }<br>
+    .card { background: <span style="color:#FFB04D">var(--bg-surface)</span>; border-radius: <span style="color:#FFB04D">var(--r-xl)</span>; box-shadow: <span style="color:#FFB04D">var(--sh-2)</span>; }<br>
+    .price { font: 800 18px/1 <span style="color:#FFB04D">var(--font-display)</span>; color: <span style="color:#FFB04D">var(--text-price)</span>; }<br>
+    @media (min-width: 1024px) { .control { height: 48px } .btn { height: 44px } }
+  </div>
+</section>
+
+</div>
+</body>
+</html>

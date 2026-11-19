@@ -1,4 +1,4 @@
-import { useAppStore } from '../store/appStore';
+import { navigate, useAppStore } from '../store/appStore';
 import { getMachine } from '../data/mockData';
 import { formatBRL, formatDate } from '../lib/format';
 import { Calendar, Receipt } from 'lucide-react';
@@ -8,7 +8,7 @@ export default function ReservationsPage() {
   const rentals = useAppStore(s => s.rentals);
 
   return (
-    <div className="flex h-full w-full flex-col bg-slate-50 overflow-y-auto">
+    <div className="flex h-full w-full flex-col bg-slate-50 overflow-y-auto pb-28">
       <div className="mx-auto w-full max-w-4xl p-6 lg:p-10">
         <h1 className="mb-8 text-3xl font-extrabold text-slate-900">Minhas Reservas</h1>
 
@@ -31,7 +31,7 @@ export default function ReservationsPage() {
               return (
                 <div key={rental.id} className="glass group flex flex-col sm:flex-row overflow-hidden rounded-2xl transition-all hover:shadow-lg">
                   <div className="relative h-40 sm:h-auto sm:w-48 shrink-0">
-                    <MachineImage src={machine.image} alt={machine.name} category={machine.category} className="absolute inset-0 h-full w-full object-cover" />
+                    <MachineImage src={machine.images[0].src} alt={machine.name} category={machine.category} className="absolute inset-0 h-full w-full object-cover" />
                   </div>
                   <div className="flex flex-1 flex-col justify-between p-5">
                     <div>
@@ -47,7 +47,7 @@ export default function ReservationsPage() {
                       </p>
                     </div>
                     <div className="mt-4 flex items-center gap-3">
-                      <button className="btn btn-secondary text-sm">
+                      <button onClick={() => navigate({ name: "reservation", id: rental.id })} className="btn btn-secondary text-sm">
                         <Receipt className="size-4" />
                         Ver recibo
                       </button>

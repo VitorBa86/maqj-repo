@@ -62,7 +62,7 @@ export default function FloatingChat() {
         {/* Machine Context Banner */}
         {machine && (
            <div className="bg-brand-50 px-4 py-2 flex items-center gap-3 border-b border-brand-100 shrink-0">
-             <img src={machine.image} alt={machine.name} className="w-10 h-10 rounded object-cover shadow-sm" />
+             <img src={machine.images[0].src} alt={machine.name} className="w-10 h-10 rounded object-cover shadow-sm" />
              <div className="min-w-0">
                <p className="text-xs text-brand-700 font-semibold uppercase tracking-wider">Sobre o anúncio</p>
                <p className="text-sm font-bold text-slate-800 truncate">{machine.name}</p>
