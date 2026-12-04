@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import OwnerPanel from '../components/OwnerPanel';
+import { navigate } from '../store/appStore';
 import { User, LogOut, Settings, Award } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
 
 export default function ProfilePage() {
-  const [ownerMode, setOwnerMode] = useState(false);
   const [saved, setSaved] = useState(false);
   const user = useAuthStore(s => s.user);
   const logout = useAuthStore(s => s.logout);
@@ -20,8 +19,10 @@ export default function ProfilePage() {
           </button>
         </div>
 
-        <div className="mb-6 flex flex-wrap items-center gap-3"><button className="btn btn-primary" onClick={() => setOwnerMode(!ownerMode)}>{ownerMode ? "Voltar ao perfil de locatário" : "Quero alugar meu equipamento"}</button></div>
-        {ownerMode ? <OwnerPanel /> : <div className="grid gap-6 md:grid-cols-3">
+        <div className="mb-6">
+          <button className="btn btn-primary" onClick={() => navigate({ name: 'owner', tab: 'equipamentos' })}>Painel do proprietário</button>
+        </div>
+        <div className="grid gap-6 md:grid-cols-3">
           <div className="col-span-1">
             <div className="glass overflow-hidden rounded-3xl p-6 text-center">
               <div className="mx-auto mb-4 flex size-24 items-center justify-center rounded-full bg-brand-100 text-brand-600">
@@ -85,7 +86,7 @@ export default function ProfilePage() {
               </form>
             </div>
           </div>
-        </div>}
+        </div>
       </div>
     </div>
   );

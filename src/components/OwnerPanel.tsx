@@ -1,20 +1,109 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { ArrowLeft, CalendarDays, CircleDollarSign, HardDrive, MapPin, Pencil, Plus, Tractor, Wallet, X } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
-import { formatBRL } from '../lib/format';
-interface Listing {id:string;name:string;city:string;rate:number;published:boolean;blocks:{start:string;end:string;location:string}[]}
-export default function OwnerPanel(){
- const user=useAuthStore(s=>s.user);const key=`maqja-owner-${user?.id}`;
- const [listings,setListings]=useState<Listing[]>(()=>{try{return JSON.parse(localStorage.getItem(key)||'[]')}catch{return []}});
- const [message,setMessage]=useState('');
- const save=(next:Listing[])=>{localStorage.setItem(key,JSON.stringify(next));setListings(next)};
- return <section className="space-y-5"><div><h2 className="text-2xl font-bold">Área do proprietário</h2><p className="mt-1 text-sm text-n-600">Cadastre seus equipamentos e organize períodos e locais de alocação.</p></div>
- <form className="card space-y-3 p-5" onSubmit={e=>{e.preventDefault();const form=e.currentTarget;const d=new FormData(form);save([...listings,{id:crypto.randomUUID(),name:String(d.get('name')).trim(),city:String(d.get('city')).trim(),rate:Number(d.get('rate')),published:false,blocks:[]}]);form.reset();setMessage('Equipamento salvo neste navegador.');}}>
- <h3 className="font-bold">Adicionar equipamento</h3><label className="block text-sm">Nome / modelo<input name="name" className="input mt-1" required minLength={3}/></label><div className="grid gap-3 sm:grid-cols-2"><label className="text-sm">Localização<input name="city" className="input mt-1" required/></label><label className="text-sm">Diária (R$)<input name="rate" type="number" min="1" step="0.01" className="input mt-1" required/></label></div><button className="btn btn-primary">Salvar equipamento</button>
- </form><p role="status" className="text-sm text-green-700">{message}</p>
- {!listings.length&&<p className="card p-6 text-n-600">Seus equipamentos aparecerão aqui. Cadastre o primeiro acima.</p>}
- {listings.map(l=><article key={l.id} className="card space-y-4 p-5"><div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="font-bold">{l.name}</h3><p className="text-sm text-n-600">{l.city} · {formatBRL(l.rate)} / diária</p></div><span className="badge badge-neutral">Rascunho local</span></div>
- <h4 className="text-sm font-semibold">Bloquear período / registrar alocação</h4><form className="grid gap-3 sm:grid-cols-2" onSubmit={e=>{e.preventDefault();const form=e.currentTarget;const d=new FormData(form);const start=String(d.get('start'));const end=String(d.get('end'));if(end<start){setMessage('A devolução precisa ser igual ou posterior ao início.');return;}if(l.blocks.some(b=>b.start<=end&&b.end>=start)){setMessage('Esse período já está ocupado.');return;}save(listings.map(x=>x.id===l.id?{...x,blocks:[...x.blocks,{start,end,location:String(d.get('location'))}]}:x));form.reset();setMessage('Período bloqueado.');}}>
- <label className="text-sm">Início<input name="start" type="date" required className="input mt-1"/></label><label className="text-sm">Devolução<input name="end" type="date" required className="input mt-1"/></label><label className="text-sm sm:col-span-2">Local da alocação<input name="location" required placeholder="Fazenda, cidade ou manutenção" className="input mt-1"/></label><button className="btn btn-secondary sm:col-span-2">Bloquear período</button></form>
- {l.blocks.map((b,i)=><div key={i} className="flex items-center justify-between gap-3 rounded-lg bg-n-50 p-3 text-sm"><span>{b.start.split('-').reverse().join('/')} — {b.end.split('-').reverse().join('/')}<br/>{b.location}</span><button className="btn btn-ghost btn-sm" onClick={()=>save(listings.map(x=>x.id===l.id?{...x,blocks:x.blocks.filter((_,j)=>j!==i)}:x))}>Liberar datas</button></div>)}
- </article>)}<p className="text-xs text-n-500">Os rascunhos e bloqueios são locais. A publicação para outros usuários depende de conectar o banco de dados.</p></section>;
+import { navigate, routeToHash } from '../store/appStore';
+import type { OwnerTab } from '../store/appStore';
+import { formatBRL, initials, todayISO } from '../lib/format';
+import { Logo } from './ui';
+import { activePeriod, blankEquipment, entries, updateFleet } from './owner/data';
+import type { Equipment, SaveFleet } from './owner/data';
+import EquipmentForm from './owner/EquipmentForm';
+import Schedule from './owner/Schedule';
+import Finances from './owner/Finances';
+import './owner/owner.css';
+
+const tabs = [
+  { id: 'equipamentos', label: 'Meus equipamentos', Icon: Tractor },
+  { id: 'organizacao', label: 'Organização', Icon: CalendarDays },
+  { id: 'financas', label: 'Finanças', Icon: Wallet },
+] as const;
+
+export default function OwnerPanel({ tab }: { tab: OwnerTab }) {
+  const user = useAuthStore(s => s.user)!;
+  const [fleet, setFleet] = useState<Equipment[] | null>(null);
+  const [editor, setEditor] = useState<Equipment | null>(null);
+  const [notice, setNotice] = useState<{ text: string; error?: boolean } | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [loadFailed, setLoadFailed] = useState(false);
+  useEffect(() => {
+    let active = true;
+    const load = () => {
+      updateFleet(user.id).then(data => {
+        if (active) { setFleet(data); setLoadFailed(false); }
+      }).catch(() => { if (active) setLoadFailed(true); });
+    };
+    load();
+    window.addEventListener('focus', load);
+    return () => { active = false; window.removeEventListener('focus', load); };
+  }, [user.id, attempt]);
+  useEffect(() => {
+    document.querySelector('.ow-shell')?.scrollTo(0, 0);
+  }, [tab, editor]);
+  useEffect(() => {
+    if (!notice || notice.error) return;
+    const timer = window.setTimeout(() => setNotice(null), 3500);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
+  const save: SaveFleet = async (change, message) => {
+    try {
+      setFleet(await updateFleet(user.id, change));
+      setNotice({ text: message });
+      return true;
+    } catch (error) {
+      const text = error instanceof DOMException || !(error instanceof Error)
+        ? 'Não foi possível salvar neste navegador. Confira o espaço disponível e tente novamente.' : error.message;
+      setNotice({ text, error: true });
+      return false;
+    }
+  };
+  const addEquipment = () => { setNotice(null); setEditor(blankEquipment()); navigate({ name: 'owner', tab: 'equipamentos' }); };
+  const today = todayISO();
+  const rentals = entries(fleet ?? []).filter(({ period }) => period.kind === 'rental' && !period.cancelled);
+  const active = rentals.filter(({ period }) => period.start <= today && today <= period.end).length;
+  const due = rentals.reduce((sum, { period }) => sum + (period.paid ? 0 : period.totalCents), 0);
+
+  return <main className="ow-shell">
+    <header className="ow-top"><div className="ow-wrap ow-bar"><Logo className="w-28"/><div className="ow-account">
+      <a href="#/perfil" className="ow-link"><ArrowLeft size={16}/> Voltar ao perfil</a><span title={user.name}>{initials(user.name)}</span>
+    </div></div></header>
+    <div className="ow-wrap ow-body">
+      <div className="ow-hero"><div><p>{user.farm || user.name}</p><h1>Painel do proprietário</h1></div></div>
+      {fleet && <dl className="ow-metrics">
+        <div><dt><Tractor/> Equipamentos</dt><dd>{fleet.length}</dd></div>
+        <div><dt><CalendarDays/> Aluguéis em andamento</dt><dd>{active}</dd></div>
+        <div><dt><CircleDollarSign/> A receber</dt><dd>{formatBRL(due / 100)}</dd></div>
+      </dl>}
+      <nav className="ow-nav" aria-label="Seções do proprietário">{tabs.map(({ id, label, Icon }) =>
+        <a href={routeToHash({ name: 'owner', tab: id })} key={id} aria-current={id === tab ? 'page' : undefined}
+          onClick={() => { setEditor(null); setNotice(null); }}><Icon size={18}/>{label}</a>)}</nav>
+      {loadFailed ? <div className="ow-empty"><p>Não foi possível abrir os dados deste proprietário no navegador.</p>
+        <button className="ow-link" onClick={() => setAttempt(n => n + 1)}>Tentar novamente</button></div>
+      : !fleet ? <p role="status">Carregando frota…</p>
+      : tab === 'organizacao' ? <Schedule fleet={fleet} save={save} addEquipment={addEquipment}/>
+      : tab === 'financas' ? <Finances fleet={fleet} save={save}/>
+      : editor ? <EquipmentForm key={editor.id} initial={editor} editing={fleet.some(e => e.id === editor.id)} save={save} close={() => setEditor(null)}/>
+      : <section>
+        <div className="ow-section-head"><div><h2 className="ow-title">Meus equipamentos</h2><p>Fotos, diárias e disponibilidade da sua frota.</p></div>
+          <button className="btn btn-primary" onClick={addEquipment}><Plus size={18}/> Adicionar equipamento</button></div>
+        {!fleet.length ? <div className="ow-empty"><Tractor/><h3>Cadastre seu primeiro equipamento</h3>
+          <p>Tenha as fotos, a ficha técnica e o valor da diária em mãos.</p></div>
+        : <div className="ow-fleet">{fleet.map(e => {
+          const period = activePeriod(e, today);
+          return <article key={e.id} className="ow-card ow-equipment">
+            <div className="ow-cover">{e.photos[0] ? <img src={e.photos[0]} alt={e.name}/> : <Tractor size={48}/>}
+              <span className={'ow-pill ' + (!period ? 'ow-green' : 'ow-amber')}>{!period ? 'Disponível hoje' : period.kind === 'rental' ? 'Alugado hoje' : 'Bloqueado hoje'}</span></div>
+            <div className="ow-equipment-body"><small>{[e.category, e.year, e.power && e.power + ' cv'].filter(Boolean).join(' · ') || 'Cadastro anterior'}</small>
+              <h3>{e.name}</h3><p><MapPin size={14}/>{[e.city, e.state].filter(Boolean).join(' / ')}</p>
+              {e.description && <p className="ow-desc">{e.description}</p>}
+              <div className="ow-equipment-foot"><span><b>{formatBRL(e.rate)}</b> / dia</span>
+                <button className="ow-link" onClick={() => setEditor(e)} aria-label={`Editar ${e.name}`}><Pencil size={15}/> Editar</button></div>
+            </div></article>;
+        })}</div>}
+      </section>}
+      <footer className="ow-footer"><HardDrive size={15}/> Dados do proprietário salvos neste navegador.</footer>
+    </div>
+    {notice && <div className={'ow-notice' + (notice.error ? ' ow-notice-error' : '')} role={notice.error ? 'alert' : 'status'}>
+      {notice.text}<button onClick={() => setNotice(null)} aria-label="Fechar aviso"><X size={16}/></button></div>}
+  </main>;
 }

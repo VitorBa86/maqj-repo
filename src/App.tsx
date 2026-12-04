@@ -35,7 +35,7 @@ function App() {
       <LoginPage 
         onLogin={() => {
           setAppState('authenticated');
-          window.location.hash = '#/map';
+          if (!window.location.hash.startsWith('#/proprietario/')) window.location.hash = '#/map';
         }} 
       />
     );

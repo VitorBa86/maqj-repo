@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { CalendarCheck, Home, MessageSquare, ScanLine, Search, User } from 'lucide-react';
 import type { ComponentType } from 'react';
 import type { LucideProps } from 'lucide-react';
@@ -21,6 +21,8 @@ import MessagesPage from '../pages/MessagesPage';
 import QrScannerPage from '../pages/QrScannerPage';
 import ProfilePage from '../pages/ProfilePage';
 import ProfileSectionPage from '../pages/ProfileSectionPage';
+
+const OwnerPanel = lazy(() => import('./OwnerPanel'));
 
 interface NavItem {
   id: Route['name'];
@@ -48,6 +50,12 @@ export default function Layout() {
   useEffect(() => {
     document.querySelector('.page-scroll')?.scrollTo({ top: 0 });
   }, [route]);
+
+  if (route.name === 'owner') return (
+    <Suspense fallback={<p role="status" className="p-6">Carregando painel…</p>}>
+      <OwnerPanel tab={route.tab} />
+    </Suspense>
+  );
 
   const navItems: NavItem[] = [
     { id: 'map', label: 'Início', icon: Home },

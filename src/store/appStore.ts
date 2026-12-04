@@ -9,6 +9,8 @@ import { rangesOverlap, todayISO, uid } from '../lib/format';
 export type CheckoutStep = 'periodo' | 'recebimento' | 'pagamento';
 export type ProfileSection = 'pagamentos' | 'enderecos' | 'ajuda' | 'configuracoes' | 'editar';
 
+export type OwnerTab = 'equipamentos' | 'organizacao' | 'financas';
+
 export type Route =
   | { name: 'map' }
   | { name: 'search' }
@@ -20,6 +22,7 @@ export type Route =
   | { name: 'favorites' }
   | { name: 'messages' }
   | { name: 'qr' }
+  | { name: 'owner'; tab: OwnerTab }
   | { name: 'profile' }
   | { name: 'profile-section'; section: ProfileSection };
 
@@ -45,6 +48,8 @@ export const routeToHash = (r: Route): string => {
       return '#/mensagens';
     case 'qr':
       return '#/qr';
+    case 'owner':
+      return `#/proprietario/${r.tab}`;
     case 'profile':
       return '#/perfil';
     case 'profile-section':
@@ -81,6 +86,8 @@ export const parseHash = (hash: string): Route => {
       return { name: 'messages' };
     case 'qr':
       return { name: 'qr' };
+    case 'proprietario':
+      return { name: 'owner', tab: parts[1] === 'organizacao' || parts[1] === 'financas' ? parts[1] : 'equipamentos' };
     case 'perfil':
     case 'profile':
       return parts[1] && sections.includes(parts[1] as ProfileSection) ? { name: 'profile-section', section: parts[1] as ProfileSection } : { name: 'profile' };
