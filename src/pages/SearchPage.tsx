@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { ArrowLeft, ChevronDown, SearchX } from 'lucide-react';
 import { useAppStore, navigate } from '../store/appStore';
 import type { SortOption } from '../store/appStore';
-import { useFilteredMachines } from '../lib/hooks';
+import { useFilteredMachines, useIsDesktop } from '../lib/hooks';
 import { cn } from '../lib/format';
+import PromoBanner from '../components/PromoBanner';
 import MachineCard from '../components/MachineCard';
 import { CategoryChips, FilterSheet, QuickFilterChips, SearchBar, sortLabels } from '../components/Filters';
 import { EmptyState, Sheet } from '../components/ui';
@@ -11,6 +12,7 @@ import { EmptyState, Sheet } from '../components/ui';
 /** Figma 6:4726 — Buscar: barra de busca, chips rápidos em 2 linhas e lista de resultados. */
 export default function SearchPage() {
   const machines = useFilteredMachines();
+  const isDesktop = useIsDesktop();
   const searchQuery = useAppStore((s) => s.searchQuery);
   const setSearchQuery = useAppStore((s) => s.setSearchQuery);
   const sort = useAppStore((s) => s.sort);
@@ -35,6 +37,7 @@ export default function SearchPage() {
       </div>
 
       <div className="mx-auto w-full max-w-[1120px] px-4 pt-3 lg:px-8">
+        {!isDesktop && !searchQuery && <div className="mb-4"><PromoBanner /></div>}
         <div className="mb-3 flex items-center justify-between">
           <p className="font-display text-[16px] font-bold text-n-900">
             {machines.length} {machines.length === 1 ? 'resultado' : 'resultados'}
