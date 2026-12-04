@@ -5,7 +5,7 @@ import type { Category } from '../data/mockData';
 import { useAppStore } from '../store/appStore';
 import { cn } from '../lib/format';
 
-interface PhotoSlide {
+interface Slide {
   image: string;
   eyebrow: string;
   title: string;
@@ -14,18 +14,13 @@ interface PhotoSlide {
   category: 'Todos' | Category;
 }
 
-interface CampaignSlide {
-  image: string;
-  mobileImage: string;
-  label: string;
-  category: Category;
-}
-
-const slides: (PhotoSlide | CampaignSlide)[] = [
+const slides: Slide[] = [
   {
-    image: '/banners/virada-de-safra-desktop.webp',
-    mobileImage: '/banners/virada-de-safra-mobile.webp',
-    label: 'Virada de Safra. Oferta demonstrativa de 10% de desconto nas diárias de trator com o cupom SAFRA10. Ver tratores.',
+    image: '/banners/tratores.webp',
+    eyebrow: 'Oferta da semana',
+    title: 'Tratores com até 20% de desconto',
+    description: 'Reserve um trator para o preparo do solo e pague menos nas primeiras diárias.',
+    cta: 'Ver tratores',
     category: 'Tratores',
   },
   {
@@ -68,7 +63,7 @@ export default function PromoBanner() {
   const slide = slides[index];
 
   return (
-    <div className="@container group relative aspect-[1.8] w-full shrink-0 overflow-hidden rounded-2xl bg-[#172c23] sm:aspect-[3]">
+    <div className="@container group relative h-48 w-full shrink-0 overflow-hidden rounded-2xl bg-[#172c23] lg:h-56">
       <AnimatePresence mode="wait">
         <motion.div
           key={index}
@@ -78,31 +73,20 @@ export default function PromoBanner() {
           transition={{ duration: 0.4 }}
           className="absolute inset-0 flex items-center px-4 pb-3 @min-[500px]:px-7"
         >
-          {'mobileImage' in slide ? (
-            <button type="button" className="absolute inset-0 size-full focus-visible:-outline-offset-4" onClick={() => setSelectedCategory(slide.category)}>
-              <picture>
-                <source media="(max-width: 639px)" srcSet={slide.mobileImage} />
-                <img src={slide.image} alt={slide.label} className="size-full object-contain" />
-              </picture>
+          <img src={slide.image} alt="" className="absolute inset-0 size-full object-cover object-[75%_center]" />
+          <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(90deg,rgba(10,25,18,.94)_0%,rgba(10,25,18,.80)_34%,rgba(10,25,18,.60)_52%,transparent_77%)]" />
+          <div className="relative z-10 w-[65%] max-w-md @min-[500px]:w-[54%]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-white/90">{slide.eyebrow}</p>
+            <h3 className="mt-1.5 font-display text-[18px] font-extrabold leading-tight text-white @min-[500px]:text-[22px] @min-[720px]:text-2xl">{slide.title}</h3>
+            <p className="mt-1.5 hidden text-sm leading-relaxed text-white/90 @min-[700px]:block">{slide.description}</p>
+            <button
+              type="button"
+              onClick={() => setSelectedCategory(slide.category)}
+              className="btn btn-sm mt-2.5 bg-white text-n-900 hover:bg-white/90"
+            >
+              {slide.cta}
             </button>
-          ) : (
-            <>
-              <img src={slide.image} alt="" className="absolute inset-0 size-full object-cover object-[75%_center]" />
-              <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(90deg,rgba(10,25,18,.94)_0%,rgba(10,25,18,.80)_34%,rgba(10,25,18,.60)_52%,transparent_77%)]" />
-              <div className="relative z-10 w-[65%] max-w-md @min-[500px]:w-[54%]">
-                <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-white/90">{slide.eyebrow}</p>
-                <h3 className="mt-1.5 font-display text-[18px] font-extrabold leading-tight text-white @min-[500px]:text-[22px] @min-[720px]:text-2xl">{slide.title}</h3>
-                <p className="mt-1.5 hidden text-sm leading-relaxed text-white/90 @min-[700px]:block">{slide.description}</p>
-                <button
-                  type="button"
-                  onClick={() => setSelectedCategory(slide.category)}
-                  className="btn btn-sm mt-2.5 bg-white text-n-900 hover:bg-white/90"
-                >
-                  {slide.cta}
-                </button>
-              </div>
-            </>
-          )}
+          </div>
         </motion.div>
       </AnimatePresence>
 
@@ -125,14 +109,14 @@ export default function PromoBanner() {
       </button>
 
       {/* Dots */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-3 z-20 flex justify-center gap-1.5">
+      <div className="absolute inset-x-0 bottom-3 z-20 flex justify-center gap-1.5">
         {slides.map((_, i) => (
           <button
             key={i}
             type="button"
             onClick={() => go(i)}
             aria-label={`Ir para o banner ${i + 1}`}
-            className={cn('pointer-events-auto h-1.5 rounded-full bg-white/50 transition-all', i === index ? 'w-5 bg-white' : 'w-1.5')}
+            className={cn('h-1.5 rounded-full bg-white/50 transition-all', i === index ? 'w-5 bg-white' : 'w-1.5')}
           />
         ))}
       </div>
